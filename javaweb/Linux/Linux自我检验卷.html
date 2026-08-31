@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux 自我检验卷</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f4f8; color: #2d3436; padding: 20px; }
+  header { background: linear-gradient(135deg, #2c3e50, #3498db); color: #fff; border-radius: 12px; padding: 24px 28px; margin-bottom: 20px; }
+  header h1 { font-size: 26px; margin-bottom: 8px; }
+  .meta { font-size: 14px; opacity: .9; }
+  .section { background: #fff; border-radius: 12px; padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .section h2 { font-size: 19px; color: #2c3e50; border-left: 5px solid #3498db; padding-left: 12px; margin-bottom: 16px; }
+  .tip { font-size: 13px; color: #7f8c8d; font-weight: normal; }
+  .q { padding: 12px 0; border-bottom: 1px dashed #e1e8ef; }
+  .q:last-child { border-bottom: none; }
+  .q-text { font-size: 15px; line-height: 1.7; margin-bottom: 8px; }
+  .no { font-weight: bold; color: #3498db; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .opt { border: 2px solid #d5dee8; background: #f8fafc; padding: 7px 14px; border-radius: 8px; font-size: 14px; cursor: pointer; transition: all .15s; }
+  .opt:hover { border-color: #3498db; background: #eaf4fd; }
+  .opt.correct { border-color: #27ae60; background: #e8f8ef; color: #1e8449; font-weight: bold; }
+  .opt.wrong { border-color: #e74c3c; background: #fdecea; color: #c0392b; }
+  .opt:disabled { cursor: default; }
+  .btn { background: #3498db; color: #fff; border: none; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: background .15s; }
+  .btn:hover { background: #2980b9; }
+  .btn.small { padding: 4px 12px; font-size: 13px; margin-left: 10px; }
+  .fill-input { border: 2px solid #d5dee8; border-radius: 8px; padding: 8px 12px; font-size: 14px; width: 100%; max-width: 520px; font-family: inherit; }
+  .fill-input:focus { outline: none; border-color: #3498db; }
+  textarea.fill-input { resize: vertical; }
+  .ans { margin-top: 8px; padding: 10px 14px; background: #fdf6e3; border-left: 4px solid #f39c12; border-radius: 6px; font-size: 14px; line-height: 1.7; }
+  .ans b { color: #c0392b; }
+  .exp { color: #7f8c8d; }
+  .hidden { display: none; }
+  .footer { position: sticky; bottom: 0; background: #fff; border-radius: 12px; padding: 14px 20px; display: flex; gap: 12px; justify-content: center; box-shadow: 0 -2px 10px rgba(0,0,0,.08); flex-wrap: wrap; }
+  .footer .btn { padding: 9px 20px; }
+  code { background: #ecf0f1; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; }
+  @media print { .footer, .btn { display: none; } .ans { display: block !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐧 Linux 自我检验卷</h1>
+  <div class="meta">总分：100 分 ｜ 建议用时：45 分钟 ｜ 依据：Linux.md 笔记</div>
+</header>
+<div id="app"></div>
+<div class="footer">
+  <button class="btn" onclick="showAllAnswers()">显示全部答案</button>
+  <button class="btn" onclick="hideAllAnswers()">隐藏全部答案</button>
+  <button class="btn" onclick="resetAll()">清空重做</button>
+</div>
+<script>
+const SECTIONS = [
+  {
+    title: "一、选择题", score: "每题 3 分，共 10 题", type: "choice",
+    questions: [
+      { q: "目前用户数量最多的桌面操作系统是？",
+        options: ["A. Windows", "B. MacOS", "C. Linux", "D. HarmonyOS"],
+        answer: 0, explain: "Windows 用户数量最多" },
+      { q: "服务器操作系统中，安全、稳定、免费且市场占有率高的是？",
+        options: ["A. Unix", "B. Linux", "C. Windows Server", "D. HarmonyOS"],
+        answer: 1, explain: "Unix 安全稳定但付费；Linux 安全稳定免费且占有率高" },
+      { q: "HarmonyOS（鸿蒙）是由哪家公司开发的？",
+        options: ["A. 苹果", "B. 谷歌", "C. 华为", "D. 微软"],
+        answer: 2, explain: "HarmonyOS 由华为公司开发、开源" },
+      { q: "Linux 系统中所有目录的顶点是？",
+        options: ["A. ~", "B. /", "C. home", "D. root"],
+        answer: 1, explain: "/ 是所有目录的顶点，目录结构像一颗倒挂的树" },
+      { q: "想查看目录下所有文件（包括隐藏文件），应使用？",
+        options: ["A. ls -l", "B. ls -a", "C. ls -p", "D. ll"],
+        answer: 1, explain: "-a（--all）显示所有文件，包括以 . 开头的隐藏文件" },
+      { q: "head 命令默认显示文件开头的多少行？",
+        options: ["A. 5 行", "B. 10 行", "C. 20 行", "D. 全部"],
+        answer: 1, explain: "head 默认显示开头 10 行，可用 -n 改变行数" },
+      { q: "需要实时动态读取日志文件末尾内容，应使用？",
+        options: ["A. head -f", "B. tail -f", "C. more -f", "D. cat -f"],
+        answer: 1, explain: "tail -f 动态读取文件末尾内容并显示，常用于日志" },
+      { q: "tar 命令中 -z 选项代表什么？",
+        options: ["A. 打包", "B. 解包", "C. 通过 gzip 压缩或解压", "D. 显示执行过程"],
+        answer: 2, explain: "-z 代表 gzip，通过 gzip 命令对文件压缩或解压" },
+      { q: "使用 vim 打开文件后，默认进入什么模式？",
+        options: ["A. 插入模式", "B. 底行模式", "C. 命令模式", "D. 可视模式"],
+        answer: 2, explain: "通过 vim 命令打开文件后，默认进入命令模式" },
+      { q: "grep 的 -i 选项作用是什么？",
+        options: ["A. 显示行号", "B. 忽略大小写", "C. 显示匹配行之后的几行", "D. 递归查找"],
+        answer: 1, explain: "-i 表示 ignore，检索时忽略大小写" }
+    ]
+  },
+  {
+    title: "二、填空题", score: "每题 2 分，共 10 题", type: "fill",
+    questions: [
+      { q: "Linux 命令的通用格式：____ [-options] [parameter]", answer: "command（命令名）" },
+      { q: "按 ____ 键可以实现命令自动补全", answer: "Tab 键" },
+      { q: "在 cd 命令中，~ 表示 ____", answer: "用户的 home 目录" },
+      { q: "在 cd 命令中，.. 表示 ____", answer: "上一级目录（目前目录位置的上级目录）" },
+      { q: "root 用户的 home 目录是 ____", answer: "/root（其他用户为 /home/xxx）" },
+      { q: "mkdir 的 ____ 选项可以递归创建多层目录（父目录不存在时自动创建）", answer: "-p" },
+      { q: "Linux 中，以 ____ 开头的文件或目录默认为隐藏文件", answer: "." },
+      { q: "cp 复制目录时需要加 ____ 选项", answer: "-r（复制该目录下所有子目录和文件）" },
+      { q: "mv 命令的作用是给文件改名或将文件 ____ 到其他位置", answer: "移动" },
+      { q: "vim 底行模式下输入 ____ 可以显示行号", answer: ":set nu" }
+    ]
+  },
+  {
+    title: "三、判断题", score: "每题 2 分，共 10 题", type: "judge",
+    questions: [
+      { q: "Linux 的目录结构像一颗倒挂的树。", answer: true, explain: "/ 是所有目录的顶点" },
+      { q: "Linux 发行版全部免费开源，没有收费版本。", answer: false, explain: "发行版有收费版本和免费版本" },
+      { q: "使用 clear 命令或 Ctrl+L 快捷键可以实现清屏。", answer: true },
+      { q: "rm 命令不加选项也能直接删除目录。", answer: false, explain: "默认 rm 不能直接删目录，需加 -r" },
+      { q: "tar 包文件后缀 .tar 表示已完成压缩。", answer: false, explain: ".tar 只是打包未压缩，.tar.gz 才是打包并压缩" },
+      { q: "more 命令按空格键可以向下滚动一屏。", answer: true },
+      { q: "tail -f 常用于日志文件的实时输出。", answer: true },
+      { q: "vim 是从 vi 发展而来的功能更强大的文本编辑工具。", answer: true, explain: "vim 支持语法着色，实际工作中更常用" },
+      { q: "在 vim 插入模式下按 Ctrl+C 可以回到命令模式。", answer: false, explain: "应按下 ESC 键回到命令模式" },
+      { q: "grep 的 -A 选项输出关键字所在行及之后的几行记录。", answer: true, explain: "-A 是 After，-B 是 Before" }
+    ]
+  },
+  {
+    title: "四、简答题", score: "每题 6 分，共 5 题", type: "short",
+    questions: [
+      { q: "简述 Linux 命令的通用格式及各个部分的含义。",
+        answer: "command [-options] [parameter]<br>command：命令名；[-options]：选项，用来对命令进行控制，可省略；[parameter]：参数，可以是零个、一个或多个，可省略。" },
+      { q: "简述 ls 命令 -a 和 -l 两个选项的作用。",
+        answer: "-a（--all）：显示所有文件，包括以 . 开头的隐藏文件。<br>-l（--long）：使用长格式显示，包含权限、所有者、大小、修改时间等详细信息。<br>补充：ll 是 ls -l 的简写。" },
+      { q: "简述 vi/vim 的三种模式，以及如何相互切换。",
+        answer: "①命令模式：可查看文件内容、移动光标（gg/G 定位首行/末行、dd 删除行、u 撤销），打开文件默认进入。<br>②插入模式：可编辑文件内容，在命令模式下按 i/a/o 任意一个进入，按 ESC 回到命令模式。<br>③底行模式：可查找、显示行号、退出等，在命令模式下按 : 或 / 进入（/ 进入后用于查找）。" },
+      { q: "写出 mv 命令的三种典型用法。",
+        answer: "①改名：mv hello.txt hi.txt<br>②移动：mv hi.txt itheima/  （移到 itheima 目录）<br>③移动并改名：mv hi.txt itheima/hello.txt" },
+      { q: "分别写出 tar 打包、打包并压缩、解包、解压的命令。",
+        answer: "打包：tar -cvf hello.tar ./*<br>打包并压缩：tar -zcvf hello.tar.gz ./*<br>解包：tar -xvf hello.tar<br>解压：tar -zxvf hello.tar.gz [-C /目标目录]" }
+    ]
+  }
+];
+
+const ALL = [];
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+  SECTIONS.forEach((sec, si) => {
+    html += '<section class="section"><h2>' + sec.title + ' <span class="tip">（' + sec.score + '）</span></h2>';
+    sec.questions.forEach((item, qi) => {
+      const id = si + '-' + qi;
+      ALL.push({ id: id, type: sec.type, answer: item.answer });
+      html += '<div class="q"><div class="q-text"><span class="no">' + (qi + 1) + '.</span> ' + item.q + '</div>';
+      if (sec.type === 'choice') {
+        html += '<div class="options">';
+        item.options.forEach((op, oi) => {
+          html += '<button class="opt" data-id="' + id + '" data-oi="' + oi + '" onclick="pickChoice(this)">' + op + '</button>';
+        });
+        html += '</div><div class="ans hidden" id="ans-' + id + '"><b>答案：' + item.options[item.answer] + '</b><br><span class="exp">' + (item.explain || '') + '</span></div>';
+      } else if (sec.type === 'fill') {
+        html += '<input type="text" class="fill-input" placeholder="写下你的答案"><button class="btn small" onclick="toggleAns(\'ans-' + id + '\')">查看答案</button><div class="ans hidden" id="ans-' + id + '"><b>答案：</b>' + item.answer + '</div>';
+      } else if (sec.type === 'judge') {
+        html += '<div class="options"><button class="opt" onclick="pickJudge(this, true)">√ 正确</button><button class="opt" onclick="pickJudge(this, false)">× 错误</button></div><div class="ans hidden" id="ans-' + id + '"><b>答案：</b>' + (item.answer ? '√ 正确' : '× 错误') + (item.explain ? '<br><span class="exp">' + item.explain + '</span>' : '') + '</div>';
+      } else if (sec.type === 'short') {
+        html += '<textarea class="fill-input" rows="2" placeholder="写下你的答案"></textarea><button class="btn small" onclick="toggleAns(\'ans-' + id + '\')">查看答案</button><div class="ans hidden" id="ans-' + id + '"><b>参考答案：</b>' + item.answer + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</section>';
+  });
+  app.innerHTML = html;
+}
+
+function findQ(id) { return ALL.find(function (x) { return x.id === id; }); }
+function showAns(id) { var el = document.getElementById('ans-' + id); if (el) el.classList.remove('hidden'); }
+function toggleAns(id) { var el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
+
+function pickChoice(btn) {
+  var id = btn.getAttribute('data-id');
+  var oi = parseInt(btn.getAttribute('data-oi'));
+  var info = findQ(id);
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(function (o) { o.disabled = true; o.classList.remove('correct', 'wrong'); });
+  if (oi === info.answer) { btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); opts[info.answer].classList.add('correct'); }
+  showAns(id);
+}
+
+function pickJudge(btn, val) {
+  var id = btn.parentElement.parentElement.querySelector('.ans').id.replace('ans-', '');
+  var info = findQ(id);
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(function (o) { o.disabled = true; o.classList.remove('correct', 'wrong'); });
+  if (val === info.answer) { btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); opts[info.answer ? 0 : 1].classList.add('correct'); }
+  showAns(id);
+}
+
+function showAllAnswers() { document.querySelectorAll('.ans').forEach(function (el) { el.classList.remove('hidden'); }); }
+function hideAllAnswers() { document.querySelectorAll('.ans').forEach(function (el) { el.classList.add('hidden'); }); }
+function resetAll() {
+  document.querySelectorAll('.ans').forEach(function (el) { el.classList.add('hidden'); });
+  document.querySelectorAll('.opt').forEach(function (o) { o.disabled = false; o.classList.remove('correct', 'wrong'); });
+  document.querySelectorAll('.fill-input').forEach(function (i) { i.value = ''; });
+}
+
+render();
+</script>
+</body>
+</html>

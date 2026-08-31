@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux 思维导图</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #1a1a2e;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#header {
+    height: 48px;
+    background: linear-gradient(135deg, #16213e, #0f3460);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    color: #e94560;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    z-index: 100;
+    position: relative;
+}
+
+#toolbar {
+    position: absolute;
+    top: 54px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    z-index: 50;
+}
+
+#toolbar button {
+    padding: 6px 14px;
+    border: 1px solid rgba(233,69,96,0.4);
+    background: rgba(22,33,62,0.95);
+    color: #e94560;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.25s;
+    backdrop-filter: blur(10px);
+}
+
+#toolbar button:hover {
+    background: #e94560;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(233,69,96,0.5);
+}
+
+#canvas-wrap {
+    width: 100vw;
+    height: calc(100vh - 48px);
+    position: relative;
+    cursor: grab;
+    overflow: hidden;
+}
+
+#canvas-wrap:active { cursor: grabbing; }
+#canvas-wrap.panning { cursor: grabbing; }
+
+#canvas {
+    position: absolute;
+    transform-origin: 0 0;
+    transition: transform 0.05s ease-out;
+}
+
+#svg-lines {
+    position: absolute;
+    top: 0; left: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+}
+
+/* 节点样式 */
+.node-group {
+    position: absolute;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.node-card {
+    position: relative;
+    background: linear-gradient(145deg, #1e2a4a, #162040);
+    border: 1.5px solid rgba(233,69,96,0.25);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: #cdd6f4;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    transition: all 0.25s ease;
+    letter-spacing: 0.5px;
+}
+
+.node-card:hover {
+    border-color: #e94560;
+    box-shadow: 0 4px 20px rgba(233,69,96,0.3);
+    transform: translateY(-2px);
+    background: linear-gradient(145deg, #243358, #1a2448);
+}
+
+.node-card.root-card {
+    background: linear-gradient(135deg, #e94560, #c23152);
+    border-color: #e94560;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px 22px;
+    border-radius: 10px;
+    box-shadow: 0 4px 25px rgba(233,69,96,0.4);
+    letter-spacing: 3px;
+}
+
+.node-card.l2 {
+    background: linear-gradient(145deg, #1e3a5f, #162d4a);
+    border-color: rgba(100,180,255,0.3);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.node-card.l3 {
+    background: linear-gradient(145deg, #1a2e40, #132238);
+    border-color: rgba(100,200,180,0.25);
+}
+
+.node-card.l4 {
+    background: rgba(20,30,50,0.9);
+    border-color: rgba(150,150,200,0.2);
+    font-size: 12px;
+    padding: 6px 12px;
+}
+
+.node-card.l5 {
+    background: rgba(16,24,40,0.9);
+    border-color: rgba(120,120,160,0.15);
+    font-size: 11px;
+    padding: 5px 10px;
+}
+
+/* 折叠指示器 */
+.node-card.foldable::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -8px;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e94560;
+    border: 1px solid rgba(233,69,96,0.6);
+    transition: all 0.3s;
+}
+
+.node-card.foldable.collapsed::after {
+    background: #4a5568;
+    border-color: #4a5568;
+}
+
+.node-card .toggle-icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+    text-align: center;
+    font-size: 10px;
+    color: #e94560;
+    margin-right: 4px;
+    border-radius: 3px;
+    background: rgba(233,69,96,0.1);
+    transition: transform 0.3s;
+}
+
+.node-card .toggle-icon.collapsed { transform: rotate(-90deg); }
+
+/* svg连线 */
+#svg-lines path {
+    fill: none;
+    stroke: rgba(233,69,96,0.3);
+    stroke-width: 1.5;
+    transition: opacity 0.35s ease;
+}
+
+#svg-lines path.l1 { stroke: rgba(233,69,96,0.5); stroke-width: 2; }
+#svg-lines path.l2 { stroke: rgba(100,180,255,0.25); stroke-width: 1.5; }
+#svg-lines path.l3 { stroke: rgba(100,200,180,0.2); stroke-width: 1; }
+#svg-lines path.l4 { stroke: rgba(150,150,200,0.15); stroke-width: 0.8; }
+
+.tip {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.2);
+    font-size: 11px;
+    pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div id="header">🐧 Linux 思维导图</div>
+
+<div id="toolbar">
+    <button id="btn-expand">展开全部</button>
+    <button id="btn-collapse">收起全部</button>
+    <button id="btn-reset">重置视图</button>
+</div>
+
+<div id="canvas-wrap">
+    <div id="canvas">
+        <svg id="svg-lines"></svg>
+    </div>
+    <div class="tip">🖱 滚轮缩放 · 拖拽平移 · 点击节点展开/收起</div>
+</div>
+
+<script>
+// ===================== 数据定义 =====================
+const mindData = {
+    id: "root",
+    text: "🐧 Linux",
+    level: 0,
+    children: [
+        {
+            id: "basic",
+            text: "一、基础",
+            level: 1,
+            children: [
+                {
+                    id: "os",
+                    text: "操作系统",
+                    level: 2,
+                    children: [
+                        {
+                            id: "desktop_os",
+                            text: "桌面操作系统",
+                            level: 3,
+                            children: [
+                                { id: "d1", text: "Windows: 用户数量最多", level: 4, children: [] },
+                                { id: "d2", text: "MacOS: 办公人士首选", level: 4, children: [] },
+                                { id: "d3", text: "Linux: 桌面端使用较少", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "server_os",
+                            text: "服务器操作系统",
+                            level: 3,
+                            children: [
+                                { id: "s1", text: "Unix: 安全/稳定/付费", level: 4, children: [] },
+                                { id: "s2", text: "Linux: 安全/稳定/免费", level: 4, children: [] },
+                                { id: "s3", text: "Windows Server: 付费/占有率低", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "mobile_os",
+                            text: "移动设备操作系统",
+                            level: 3,
+                            children: [
+                                { id: "m1", text: "Android: 基于Linux/开源", level: 4, children: [] },
+                                { id: "m2", text: "iOS: 苹果开发/闭源", level: 4, children: [] },
+                                { id: "m3", text: "HarmonyOS: 华为开发/开源", level: 4, children: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "linux_ver",
+                    text: "Linux 系统版本",
+                    level: 2,
+                    children: [
+                        {
+                            id: "kernel",
+                            text: "内核版",
+                            level: 3,
+                            children: [
+                                { id: "k1", text: "Linus Torvalds 团队开发维护", level: 4, children: [] },
+                                { id: "k2", text: "免费、开源", level: 4, children: [] },
+                                { id: "k3", text: "负责控制硬件", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "distro",
+                            text: "发行版",
+                            level: 3,
+                            children: [
+                                { id: "di1", text: "基于内核版扩展", level: 4, children: [] },
+                                { id: "di2", text: "各Linux厂商开发维护", level: 4, children: [] },
+                                { id: "di3", text: "有收费版和免费版", level: 4, children: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "vm",
+                    text: "虚拟机",
+                    level: 2,
+                    children: [
+                        { id: "vm1", text: "VMWare", level: 3, children: [] },
+                        { id: "vm2", text: "VirtualBox", level: 3, children: [] },
+                        { id: "vm3", text: "VMLite WorkStation", level: 3, children: [] },
+                        { id: "vm4", text: "Qemu", level: 3, children: [] },
+                        { id: "vm5", text: "HopeddotVOS", level: 3, children: [] }
+                    ]
+                },
+                {
+                    id: "dir_struct",
+                    text: "目录结构",
+                    level: 2,
+                    children: [
+                        { id: "ds1", text: "/ 是所有目录的顶点", level: 3, children: [] },
+                        { id: "ds2", text: "结构像一颗倒挂的树", level: 3, children: [] },
+                        { id: "ds3", text: "与Windows不同: 无盘符概念", level: 3, children: [] }
+                    ]
+                }
+            ]
+        },
+        {
+            id: "learning",
+            text: "二、Linux 具体学习",
+            level: 1,
+            children: [
+                {
+                    id: "cmd_basic",
+                    text: "Linux 常用命令",
+                    level: 2,
+                    children: [
+                        {
+                            id: "cmd_format",
+                            text: "命令格式",
+                            level: 3,
+                            children: [
+                                { id: "cf1", text: "command [-options] [parameter]", level: 4, children: [] },
+                                { id: "cf2", text: "command: 命令名", level: 4, children: [] },
+                                { id: "cf3", text: "[-options]: 选项(可选)", level: 4, children: [] },
+                                { id: "cf4", text: "[parameter]: 参数(可选)", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "cmd_tips",
+                            text: "使用技巧",
+                            level: 3,
+                            children: [
+                                { id: "ct1", text: "Tab: 自动补全", level: 4, children: [] },
+                                { id: "ct2", text: "两次Tab: 给出操作提示", level: 4, children: [] },
+                                { id: "ct3", text: "上下箭头: 调出历史命令", level: 4, children: [] },
+                                { id: "ct4", text: "clear / Ctrl+L: 清屏", level: 4, children: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "dir_cmd",
+                    text: "目录操作命令",
+                    level: 2,
+                    children: [
+                        {
+                            id: "ls_cmd",
+                            text: "ls - 显示目录内容",
+                            level: 3,
+                            children: [
+                                { id: "ls1", text: "-a: 显示所有文件(含隐藏)", level: 4, children: [] },
+                                { id: "ls2", text: "-l: 长格式显示详细信息", level: 4, children: [] },
+                                { id: "ls3", text: "-p: 自动创建缺失父目录", level: 4, children: [] },
+                                { id: "ls4", text: "-r: 递归操作", level: 4, children: [] },
+                                { id: "ls5", text: "-f: 强制,不询问确认", level: 4, children: [] },
+                                { id: "ls6", text: "ll = ls -l (简写)", level: 4, children: [] },
+                                { id: "ls7", text: ". 当前目录 / .. 上级目录", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "cd_cmd",
+                            text: "cd - 切换目录",
+                            level: 3,
+                            children: [
+                                { id: "cd1", text: "cd [dirName]: 进入指定目录", level: 4, children: [] },
+                                { id: "cd2", text: "~ : 用户的home目录", level: 4, children: [] },
+                                { id: "cd3", text: "root用户 -> /root", level: 4, children: [] },
+                                { id: "cd4", text: "其他用户 -> /home/xxx", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "mkdir_cmd",
+                            text: "mkdir - 创建目录",
+                            level: 3,
+                            children: [
+                                { id: "mk1", text: "mkdir [-p] dirName", level: 4, children: [] },
+                                { id: "mk2", text: "-p: 递归创建多层目录", level: 4, children: [] },
+                                { id: "mk3", text: "例: mkdir -p itcast/test", level: 4, children: [] }
+                            ]
+                        },
+                        {
+                            id: "rm_cmd",
+                            text: "rm - 删除文件/目录",
+                            level: 3,
+                            children: [
+                                { id: "rm1", text: "rm [-rf] name", level: 4, children: [] },
+                                { id: "rm2", text: "-r: 递归删除目录", level: 4, children: [] },
+                                { id: "rm3", text: "-f: 强制删除,无需确认", level: 4, children: [] },
+                                { id: "rm4", text: "注意: 执行删除务必慎重!", level: 4, children: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "file_op",
+                    text: "文件操作",
+                    level: 2,
+                    children: [
+                        {
+                            id: "file_view",
+                            text: "文件查看命令",
+                            level: 3,
+                            children: [
+                                {
+                                    id: "cat",
+                                    text: "cat - 显示文件内容",
+                                    level: 4,
+                                    children: [
+                                        { id:  "ca1", text: "cat [-n] fileName", level: 5, children: [] },
+                                        { id:  "ca2", text: "-n: 对输出行编号", level: 5, children: [] },
+                                        { id:  "ca3", text: "例: cat /etc/profile", level: 5, children: [] }
+                                    ]
+                                },
+                                {
+                                    id: "more",
+                                    text: "more - 分页显示",
+                                    level: 4,
+                                    children: [
+                                        { id:  "mo1", text: "more fileName", level: 5, children: [] },
+                                        { id:  "mo2", text: "回车: 向下一行", level: 5, children: [] },
+                                        { id:  "mo3", text: "空格: 向下一屏", level: 5, children: [] },
+                                        { id:  "mo4", text: "b: 返回上一屏", level: 5, children: [] },
+                                        { id:  "mo5", text: "q/Ctrl+C: 退出", level: 5, children: [] }
+                                    ]
+                                },
+                                {
+                                    id: "head",
+                                    text: "head - 查看文件开头",
+                                    level: 4,
+                                    children: [
+                                        { id:  "he1", text: "head [-n] fileName", level: 5, children: [] },
+                                        { id:  "he2", text: "默认显示前10行", level: 5, children: [] },
+                                        { id:  "he3", text: "-n 20: 显示前20行", level: 5, children: [] }
+                                    ]
+                                },
+                                {
+                                    id: "tail",
+                                    text: "tail - 查看文件末尾",
+                                    level: 4,
+                                    children: [
+                                        { id:  "ta1", text: "tail [-f] fileName", level: 5, children: [] },
+                                        { id:  "ta2", text: "默认显示末尾10行", level: 5, children: [] },
+                                        { id:  "ta3", text: "-n 20: 显示末尾20行", level: 5, children: [] },
+                                        { id:  "ta4", text: "-f: 动态追踪(常用于日志)", level: 5, children: [] }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: "cp_cmd",
+                            text: "cp - 复制文件/目录",
+                            level: 3,
+                            children: [
+                                { id:  "cp1", text: "cp [-r] source dest", level: 4, children: [] },
+                                { id:  "cp2", text: "-r: 复制目录(含子目录文件)", level: 4, children: [] },
+                                { id:  "cp3", text: "cp hello.txt itcast/  复制到目录", level: 4, children: [] },
+                                { id:  "cp4", text: "cp hello.txt ./hi.txt  复制并改名", level: 4, children: [] },
+                                { id:  "cp5", text: "cp -r itcast/ ./itheima/  复制目录", level: 4, children: [] }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+};
+
+// ===================== 布局参数 =====================
+const NODE_HEIGHT = 36;
+const NODE_GAP = 10;       // 兄弟节点间距
+const LEVEL_GAP = 180;     // 层级间距
+const PADDING = 60;
+
+// ===================== 状态 =====================
+let collapsedNodes = new Set();  // 折叠的节点ID集合
+let nodeMap = {};                // id -> dataNode
+let positions = {};              // id -> {x, y, w}
+let allVisibleIds = [];
+
+// 遍历所有节点，建立映射
+function buildNodeMap(node) {
+    nodeMap[node.id] = node;
+    node.children.forEach(buildNodeMap);
+}
+buildNodeMap(mindData);
+
+// 计算某个节点的子树高度(只算可见的)
+function calcSubtreeHeight(node) {
+    if (!node.children.length || collapsedNodes.has(node.id)) return NODE_HEIGHT;
+    let total = 0;
+    node.children.forEach((ch, i) => {
+        total += calcSubtreeHeight(ch);
+        if (i < node.children.length - 1) total += NODE_GAP;
+    });
+    return total;
+}
+
+// 递归布局
+function layoutNode(node, x, y) {
+    const myH = calcSubtreeHeight(node);
+    // 获取节点实际宽度(估算)
+    const w = Math.max(node.text.length * 13 + 32, 60);
+    const cx = x;
+    const cy = y + myH / 2 - NODE_HEIGHT / 2;
+    positions[node.id] = { x: cx, y: cy, w: w, subtreeH: myH };
+
+    if (collapsedNodes.has(node.id)) return;
+
+    let childY = y;
+    node.children.forEach(ch => {
+        layoutNode(ch, x + w + LEVEL_GAP, childY);
+        childY += calcSubtreeHeight(ch) + NODE_GAP;
+    });
+}
+
+// 收集所有可见节点
+function collectVisible(node, ids) {
+    ids.push(node.id);
+    if (collapsedNodes.has(node.id)) return;
+    node.children.forEach(ch => collectVisible(ch, ids));
+}
+
+// 收集所有可见父子关系用于连线
+function collectEdges(node, edges) {
+    if (collapsedNodes.has(node.id)) return;
+    node.children.forEach(ch => {
+        edges.push({
+            parent: node.id,
+            child: ch.id,
+            level: node.level
+        });
+        collectEdges(ch, edges);
+    });
+}
+
+// 生成SVG连线
+function generateLines() {
+    const edges = [];
+    collectEdges(mindData, edges);
+
+    let svgContent = '';
+    edges.forEach(e => {
+        const p = positions[e.parent];
+        const c = positions[e.child];
+        if (!p || !c) return;
+
+        const px = p.x + p.w;
+        const py = p.y + NODE_HEIGHT / 2;
+        const cx = c.x;
+        const cy = c.y + NODE_HEIGHT / 2;
+        const midX = (px + cx) / 2;
+
+        const lvlClass = 'l' + Math.min(e.level + 1, 4);
+        svgContent += `<path class="${lvlClass}" d="M${px},${py} C${midX},${py} ${midX},${cy} ${cx},${cy}" />`;
+    });
+    document.getElementById('svg-lines').innerHTML = svgContent;
+}
+
+// 渲染DOM
+function renderNodes() {
+    const canvas = document.getElementById('canvas');
+    // 移除旧节点
+    canvas.querySelectorAll('.node-group').forEach(el => el.remove());
+
+    allVisibleIds = [];
+    collectVisible(mindData, allVisibleIds);
+
+    allVisibleIds.forEach(id => {
+        const pos = positions[id];
+        const node = nodeMap[id];
+        if (!pos || !node) return;
+
+        const group = document.createElement('div');
+        group.className = 'node-group';
+        group.style.left = pos.x + 'px';
+        group.style.top = pos.y + 'px';
+        group.setAttribute('data-id', id);
+
+        const card = document.createElement('div');
+        card.className = 'node-card';
+        card.setAttribute('data-id', id);
+
+        // 层级样式
+        if (node.level === 0) card.classList.add('root-card');
+        else if (node.level === 1) card.classList.add('l2');
+        else if (node.level === 2) card.classList.add('l2');
+        else if (node.level === 3) card.classList.add('l3');
+        else if (node.level === 4) card.classList.add('l4');
+        else card.classList.add('l5');
+
+        // 折叠指示
+        if (node.children.length > 0) {
+            card.classList.add('foldable');
+            if (collapsedNodes.has(id)) card.classList.add('collapsed');
+        }
+
+        // 切换图标 + 文字
+        if (node.children.length > 0) {
+            const icon = document.createElement('span');
+            icon.className = 'toggle-icon';
+            if (collapsedNodes.has(id)) icon.classList.add('collapsed');
+            icon.textContent = '▼';
+            card.appendChild(icon);
+        }
+
+        const txt = document.createTextNode(node.text);
+        card.appendChild(txt);
+
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleNode(id);
+        });
+
+        group.appendChild(card);
+        canvas.appendChild(group);
+    });
+
+    generateLines();
+    updateSVGSize();
+}
+
+function updateSVGSize() {
+    let maxX = 0, maxY = 0;
+    Object.values(positions).forEach(p => {
+        if (p.x + p.w > maxX) maxX = p.x + p.w;
+        if (p.y + NODE_HEIGHT > maxY) maxY = p.y + NODE_HEIGHT;
+    });
+    const svg = document.getElementById('svg-lines');
+    svg.setAttribute('width', maxX + PADDING);
+    svg.setAttribute('height', maxY + PADDING);
+    svg.style.width = (maxX + PADDING) + 'px';
+    svg.style.height = (maxY + PADDING) + 'px';
+
+    const canvas = document.getElementById('canvas');
+    canvas.style.width = (maxX + PADDING * 2) + 'px';
+    canvas.style.height = (maxY + PADDING * 2) + 'px';
+}
+
+function toggleNode(id) {
+    const node = nodeMap[id];
+    if (!node || !node.children.length) return;
+
+    if (collapsedNodes.has(id)) {
+        collapsedNodes.delete(id);
+    } else {
+        collapsedNodes.add(id);
+    }
+    rebuild();
+}
+
+function expandAll() {
+    collapsedNodes.clear();
+    rebuild();
+}
+
+function collapseAll() {
+    collapsedNodes.clear();
+    // 折叠所有非叶子节点(除了root)
+    function addAll(node) {
+        if (node.children.length > 0 && node.level > 0) {
+            collapsedNodes.add(node.id);
+        }
+        node.children.forEach(addAll);
+    }
+    addAll(mindData);
+    rebuild();
+}
+
+function resetView() {
+    canvasWrap.style.transform = '';
+    canvasWrap.scrollLeft = 0;
+    canvasWrap.scrollTop = 0;
+    currentScale = 1;
+    offsetX = 0;
+    offsetY = 0;
+    applyTransform();
+}
+
+function rebuild() {
+    // 重新计算布局
+    positions = {};
+    layoutNode(mindData, PADDING, PADDING);
+    renderNodes();
+}
+
+// ===================== 缩放和平移 =====================
+const canvasWrap = document.getElementById('canvas-wrap');
+let currentScale = 1;
+let offsetX = 0, offsetY = 0;
+let isPanning = false;
+let startX, startY, startOffX, startOffY;
+
+function applyTransform() {
+    document.getElementById('canvas').style.transform =
+        `translate(${offsetX}px, ${offsetY}px) scale(${currentScale})`;
+}
+
+canvasWrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    const newScale = Math.min(Math.max(currentScale + delta, 0.3), 2.5);
+
+    // 以鼠标位置为中心缩放
+    const rect = canvasWrap.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const scaleChange = newScale / currentScale;
+    offsetX = mx - (mx - offsetX) * scaleChange;
+    offsetY = my - (my - offsetY) * scaleChange;
+    currentScale = newScale;
+    applyTransform();
+}, { passive: false });
+
+canvasWrap.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.node-card')) return; // 点击节点时不拖拽
+    isPanning = true;
+    canvasWrap.classList.add('panning');
+    startX = e.clientX;
+    startY = e.clientY;
+    startOffX = offsetX;
+    startOffY = offsetY;
+});
+
+window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    offsetX = startOffX + (e.clientX - startX);
+    offsetY = startOffY + (e.clientY - startY);
+    applyTransform();
+});
+
+window.addEventListener('mouseup', () => {
+    isPanning = false;
+    canvasWrap.classList.remove('panning');
+});
+
+// ===================== 按钮事件 =====================
+document.getElementById('btn-expand').addEventListener('click', expandAll);
+document.getElementById('btn-collapse').addEventListener('click', collapseAll);
+document.getElementById('btn-reset').addEventListener('click', resetView);
+
+// ===================== 键盘快捷键 =====================
+window.addEventListener('keydown', (e) => {
+    if (e.key === '+' || e.key === '=') {
+        currentScale = Math.min(currentScale + 0.1, 2.5);
+        applyTransform();
+    } else if (e.key === '-') {
+        currentScale = Math.max(currentScale - 0.1, 0.3);
+        applyTransform();
+    } else if (e.key === '0') {
+        resetView();
+    }
+});
+
+// ===================== 初始化 =====================
+rebuild();
+
+// 初始时做一个适配：缩小一点以便看到全局
+setTimeout(() => {
+    const canvas = document.getElementById('canvas');
+    const wrapW = canvasWrap.clientWidth;
+    const canvasW = parseFloat(canvas.style.width) || 2000;
+    if (canvasW > wrapW) {
+        currentScale = Math.max((wrapW - 60) / canvasW, 0.4);
+        offsetX = 20;
+        offsetY = 40;
+        applyTransform();
+    }
+}, 100);
+</script>
+</body>
+</html>

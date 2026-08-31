@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux 背诵表格</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #f0f2f5;
+    color: #2c3e50;
+    line-height: 1.6;
+    padding: 24px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: 28px;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+    letter-spacing: 3px;
+}
+h1 span { color: #e94560; }
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    font-size: 13px;
+    margin-bottom: 30px;
+}
+
+/* ====== 分区标题 ====== */
+.section-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    padding: 12px 20px;
+    margin: 32px 0 12px;
+    border-radius: 8px 8px 0 0;
+    border-left: 4px solid #e94560;
+    letter-spacing: 1px;
+}
+
+/* ====== 表格 ====== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 8px;
+}
+
+thead th {
+    background: #f8f9fa;
+    color: #1a1a2e;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid #e94560;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+tbody td {
+    padding: 10px 14px;
+    font-size: 13.5px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+}
+
+tbody tr:nth-child(even) { background: #fafbfc; }
+tbody tr:hover { background: #fff5f5; }
+
+code {
+    background: #fef0f0;
+    color: #e94560;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.cmd {
+    color: #e94560;
+    font-weight: bold;
+    font-family: "Consolas", "Courier New", monospace;
+}
+
+.highlight {
+    background: #fff3cd;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+/* ====== 3列对比表格 ====== */
+.col-name { width: 14%; font-weight: 600; color: #1a1a2e; }
+.col-desc { width: 43%; }
+.col-note { width: 43%; }
+
+.col-cmd { width: 16%; }
+.col-syntax { width: 28%; }
+.col-option { width: 28%; }
+.col-example { width: 28%; }
+
+.col-mode { width: 14%; }
+.col-how { width: 20%; }
+.col-ops { width: 33%; }
+.col-table2 { width: 33%; }
+
+/* ====== 打印样式 ====== */
+@media print {
+    body { background: #fff; padding: 0; }
+    .section-title { background: #1a1a2e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr:nth-child(even) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table { break-inside: avoid; }
+    .section-title { break-after: avoid; }
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    body { padding: 8px; }
+    table { font-size: 12px; }
+    td, th { padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><span>🐧</span> Linux 背诵表格</h1>
+<p class="subtitle">基于课堂笔记整理 · 适合考前快速复习</p>
+
+<!-- ==================== 一、操作系统 ==================== -->
+<div class="section-title">一、操作系统分类</div>
+<table>
+    <thead>
+        <tr>
+            <th>分类</th>
+            <th>系统名称</th>
+            <th>特点</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="col-name" rowspan="3">桌面操作系统</td>
+            <td>Windows</td>
+            <td>用户数量最多</td>
+        </tr>
+        <tr>
+            <td>MacOS</td>
+            <td>操作体验好，办公人士首选</td>
+        </tr>
+        <tr>
+            <td>Linux</td>
+            <td>用户数量少（桌面端使用较少）</td>
+        </tr>
+        <tr>
+            <td class="col-name" rowspan="3">服务器操作系统</td>
+            <td>Unix</td>
+            <td>安全、稳定、<span class="highlight">付费</span></td>
+        </tr>
+        <tr>
+            <td>Linux</td>
+            <td>安全、稳定、<span class="highlight">免费</span>、占有率高</td>
+        </tr>
+        <tr>
+            <td>Windows Server</td>
+            <td>付费、占有率低</td>
+        </tr>
+        <tr>
+            <td class="col-name" rowspan="3">移动设备操作系统</td>
+            <td>Android</td>
+            <td>基于 Linux、<span class="highlight">开源</span>，用于智能手机/平板/智能电视</td>
+        </tr>
+        <tr>
+            <td>iOS</td>
+            <td>苹果公司开发、<span class="highlight">闭源</span>，用于 iPhone/iPad</td>
+        </tr>
+        <tr>
+            <td>HarmonyOS</td>
+            <td>华为公司开发、<span class="highlight">开源</span>，目前用于华为产品</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 二、Linux版本 ==================== -->
+<div class="section-title">二、Linux 系统版本</div>
+<table>
+    <thead>
+        <tr>
+            <th>版本类型</th>
+            <th>开发者</th>
+            <th>是否收费</th>
+            <th>职责/特点</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="col-name">内核版</td>
+            <td>Linus Torvalds 及其团队</td>
+            <td>免费、开源</td>
+            <td>负责控制硬件</td>
+        </tr>
+        <tr>
+            <td class="col-name">发行版</td>
+            <td>各 Linux 厂商</td>
+            <td>有收费版和免费版</td>
+            <td>基于内核版进行扩展</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 三、虚拟机 + 目录结构 ==================== -->
+<div class="section-title">三、虚拟机 &amp; 目录结构</div>
+<table>
+    <thead>
+        <tr>
+            <th style="width:18%">知识点</th>
+            <th style="width:82%">内容</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="col-name">虚拟机定义</td>
+            <td>通过软件模拟的具有完整硬件系统功能、运行在完全隔离环境中的完整计算机系统</td>
+        </tr>
+        <tr>
+            <td class="col-name">常用虚拟机软件</td>
+            <td>VMWare、VirtualBox、VMLite WorkStation、Qemu、HopeddotVOS</td>
+        </tr>
+        <tr>
+            <td class="col-name">Linux 目录结构特点</td>
+            <td>
+                ① <code>/</code> 是所有目录的顶点（根目录）<br>
+                ② 目录结构像一颗倒挂的树<br>
+                ③ 与 Windows 不同：<span class="highlight">没有盘符</span>（C:/D:），所有目录都归属在根目录 <code>/</code> 下
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 四、命令格式 ==================== -->
+<div class="section-title">四、Linux 命令格式 &amp; 使用技巧</div>
+<table>
+    <thead>
+        <tr>
+            <th style="width:22%">项目</th>
+            <th style="width:78%">说明</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="col-name">命令通用格式</td>
+            <td><code class="cmd">command [-options] [parameter]</code></td>
+        </tr>
+        <tr>
+            <td class="col-name">各部分含义</td>
+            <td>
+                <b>command</b>：命令名 &nbsp;|&nbsp;
+                <b>[-options]</b>：选项（可选，用于控制命令行为） &nbsp;|&nbsp;
+                <b>[parameter]</b>：参数（可选，0个或多个）
+            </td>
+        </tr>
+        <tr>
+            <td class="col-name">使用技巧</td>
+            <td>
+                ① <code>Tab</code> 键 → 自动补全 &nbsp;&nbsp;
+                ② 连续两次 <code>Tab</code> → 给出操作提示 &nbsp;&nbsp;
+                ③ <code>↑ ↓</code> 箭头 → 调出历史命令 &nbsp;&nbsp;
+                ④ <code>clear</code> 或 <code>Ctrl+L</code> → 清屏
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 五、目录操作命令 ==================== -->
+<div class="section-title">五、目录操作命令</div>
+<table>
+    <thead>
+        <tr>
+            <th class="col-cmd">命令</th>
+            <th class="col-syntax">作用 &amp; 语法</th>
+            <th class="col-option">选项说明</th>
+            <th class="col-example">举例</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- ls -->
+        <tr>
+            <td class="cmd">ls</td>
+            <td>
+                <b>作用：</b>显示指定目录下的内容<br>
+                <b>语法：</b><code>ls [-al] [dir]</code>
+            </td>
+            <td>
+                <code>-a</code>：显示所有文件（含 <code>.</code> 开头的隐藏文件）<br>
+                <code>-l</code>：长格式显示（权限/所有者/大小/时间）<br>
+                <code>-p</code>：自动创建缺失父目录<br>
+                <code>-r</code>：递归操作<br>
+                <code>-f</code>：强制，不询问确认
+            </td>
+            <td>
+                <code>ls -al</code> → 查看当前目录所有文件详细信息<br>
+                <code>ls -al /etc</code> → 查看/etc下所有文件<br>
+                <code>ll</code> → <code>ls -l</code> 的简写
+            </td>
+        </tr>
+        <!-- 补充 -->
+        <tr>
+            <td colspan="4" style="background:#fffbe6; font-size:12px; padding:6px 14px;">
+                📌 <b>重要概念：</b>以 <code>.</code> 开头的文件为隐藏文件 &nbsp;|&nbsp;
+                <code>ll</code> = <code>ls -l</code> 的缩写 &nbsp;|&nbsp;
+                <code>.</code> 代表当前目录 &nbsp;|&nbsp;
+                <code>..</code> 代表上一级目录
+            </td>
+        </tr>
+        <!-- cd -->
+        <tr>
+            <td class="cmd">cd</td>
+            <td>
+                <b>作用：</b>切换当前工作目录<br>
+                <b>语法：</b><code>cd [dirName]</code>
+            </td>
+            <td>
+                <code>~</code>：用户的 home 目录<br>
+                <code>.</code>：当前目录<br>
+                <code>..</code>：上级目录<br>
+                root 用户 home → <code>/root</code><br>
+                其他用户 home → <code>/home/xxx</code>
+            </td>
+            <td>
+                <code>cd ~</code> → 回到 home 目录<br>
+                <code>cd ..</code> → 返回上级目录<br>
+                <code>cd /etc</code> → 进入 /etc 目录
+            </td>
+        </tr>
+        <!-- mkdir -->
+        <tr>
+            <td class="cmd">mkdir</td>
+            <td>
+                <b>作用：</b>创建目录<br>
+                <b>语法：</b><code>mkdir [-p] dirName</code>
+            </td>
+            <td>
+                <code>-p</code>：递归创建多层目录（父目录不存在则自动创建）
+            </td>
+            <td>
+                <code>mkdir itcast</code> → 创建 itcast 目录<br>
+                <code>mkdir -p itcast/test</code> → 递归创建 itcast/test
+            </td>
+        </tr>
+        <!-- rm -->
+        <tr>
+            <td class="cmd">rm</td>
+            <td>
+                <b>作用：</b>删除文件或目录<br>
+                <b>语法：</b><code>rm [-rf] name</code>
+            </td>
+            <td>
+                <code>-r</code>：递归删除目录及内部所有内容<br>
+                <code>-f</code>：强制删除，无需确认
+            </td>
+            <td>
+                <code>rm -r itcast/</code> → 删除目录（需确认）<br>
+                <code>rm -rf itcast/</code> → 直接删除目录<br>
+                <code>rm -f hello.txt</code> → 直接删除文件
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4" style="background:#fff0f0; font-size:12px; padding:6px 14px; color:#c0392b;">
+                ⚠️ <b>注意：</b>执行删除指令时务必慎重，确认无误后再操作！
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 六、文件查看命令 ==================== -->
+<div class="section-title">六、文件查看命令</div>
+<table>
+    <thead>
+        <tr>
+            <th class="col-cmd">命令</th>
+            <th class="col-syntax">作用 &amp; 语法</th>
+            <th class="col-option">选项 / 操作键</th>
+            <th class="col-example">举例</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="cmd">cat</td>
+            <td>
+                <b>作用：</b>显示文件内容<br>
+                <b>语法：</b><code>cat [-n] fileName</code>
+            </td>
+            <td><code>-n</code>：对输出的所有行进行编号</td>
+            <td><code>cat /etc/profile</code> → 查看 profile 文件内容</td>
+        </tr>
+        <tr>
+            <td class="cmd">more</td>
+            <td>
+                <b>作用：</b>分页显示文件内容<br>
+                <b>语法：</b><code>more fileName</code>
+            </td>
+            <td>
+                <code>回车</code> → 向下一行 &nbsp;
+                <code>空格</code> → 向下一屏 &nbsp;
+                <code>b</code> → 返回上一屏 &nbsp;
+                <code>q</code> / <code>Ctrl+C</code> → 退出
+            </td>
+            <td><code>more /etc/profile</code> → 分页查看 profile</td>
+        </tr>
+        <tr>
+            <td class="cmd">head</td>
+            <td>
+                <b>作用：</b>查看文件开头内容<br>
+                <b>语法：</b><code>head [-n] fileName</code><br>
+                <b>默认：</b>显示前 <span class="highlight">10行</span>
+            </td>
+            <td><code>-n</code>：指定显示开头的 n 行</td>
+            <td>
+                <code>head 1.log</code> → 显示前10行<br>
+                <code>head -20 1.log</code> → 显示前20行
+            </td>
+        </tr>
+        <tr>
+            <td class="cmd">tail</td>
+            <td>
+                <b>作用：</b>查看文件末尾内容<br>
+                <b>语法：</b><code>tail [-f] fileName</code><br>
+                <b>默认：</b>显示末尾 <span class="highlight">10行</span>
+            </td>
+            <td>
+                <code>-n</code>：指定显示末尾的 n 行<br>
+                <code>-f</code>：动态追踪文件末尾（常用于日志）
+            </td>
+            <td>
+                <code>tail /etc/profile</code> → 显示末尾10行<br>
+                <code>tail -20 /etc/profile</code> → 显示末尾20行<br>
+                <code>tail -f /itcast/my.log</code> → 动态追踪日志
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 七、文件操作命令 ==================== -->
+<div class="section-title">七、文件操作命令（cp / mv / tar）</div>
+<table>
+    <thead>
+        <tr>
+            <th class="col-cmd">命令</th>
+            <th class="col-syntax">作用 &amp; 语法</th>
+            <th class="col-option">选项说明</th>
+            <th class="col-example">举例</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- cp -->
+        <tr>
+            <td class="cmd">cp</td>
+            <td>
+                <b>作用：</b>复制文件或目录<br>
+                <b>语法：</b><code>cp [-r] source dest</code>
+            </td>
+            <td>
+                <code>-r</code>：复制目录时必须使用此选项（递归复制子目录和文件）
+            </td>
+            <td>
+                <code>cp hello.txt itcast/</code> → 复制到目录<br>
+                <code>cp hello.txt ./hi.txt</code> → 复制并改名<br>
+                <code>cp -r itcast/ ./itheima/</code> → 复制目录<br>
+                <code>cp -r itcast/* ./itheima/</code> → 复制目录下所有文件
+            </td>
+        </tr>
+        <!-- mv -->
+        <tr>
+            <td class="cmd">mv</td>
+            <td>
+                <b>作用：</b>改名 或 移动文件/目录<br>
+                <b>语法：</b><code>mv source dest</code>
+            </td>
+            <td>
+                <span class="highlight">改名：</span>mv 原名 新名<br>
+                <span class="highlight">移动：</span>mv 文件名 目标目录<br>
+                <span class="highlight">移动+改名：</span>mv 文件 目标目录/新名
+            </td>
+            <td>
+                <code>mv hello.txt hi.txt</code> → 改名<br>
+                <code>mv hi.txt itheima/</code> → 移动到目录<br>
+                <code>mv hi.txt itheima/hello.txt</code> → 移动+改名<br>
+                <code>mv itcast/ itheima/</code> → 目标不存在→改名 / 目标存在→移入
+            </td>
+        </tr>
+        <!-- tar -->
+        <tr>
+            <td class="cmd">tar</td>
+            <td>
+                <b>作用：</b>打包/解包/压缩/解压<br>
+                <b>语法：</b><code>tar [-zcxvf] fileName [files]</code>
+            </td>
+            <td>
+                <code>-z</code>：通过 gzip 压缩或解压<br>
+                <code>-c</code>：create，创建新包<br>
+                <code>-x</code>：extract，解包还原<br>
+                <code>-v</code>：verbose，显示执行过程<br>
+                <code>-f</code>：file，指定包文件名<br>
+                <code>-C</code>：指定解包目标目录
+            </td>
+            <td>
+                📦 <b>打包：</b><br>
+                <code>tar -cvf hello.tar ./*</code><br>
+                <code>tar -zcvf hello.tar.gz ./*</code> （打包+压缩）<br><br>
+                📂 <b>解包：</b><br>
+                <code>tar -xvf hello.tar</code><br>
+                <code>tar -zxvf hello.tar.gz</code> （解压）<br>
+                <code>tar -zxvf hello.tar.gz -C /usr/local</code> （指定目录）
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4" style="background:#f0f4ff; font-size:12px; padding:6px 14px;">
+                📌 <b>后缀含义：</b><code>.tar</code> = 仅打包未压缩 &nbsp;|&nbsp;
+                <code>.tar.gz</code> = 打包并压缩
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 八、vi/vim ==================== -->
+<div class="section-title">八、vi / vim 文本编辑器</div>
+
+<!-- 三种模式概览 -->
+<table>
+    <thead>
+        <tr>
+            <th class="col-mode">模式</th>
+            <th class="col-how">如何进入</th>
+            <th style="width:30%">功能</th>
+            <th style="width:36%">常用操作 / 指令</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="cmd" rowspan="2">命令模式<br><small>(默认)</small></td>
+            <td rowspan="2">打开文件默认进入；<br>按 <code>ESC</code> 从其他模式返回</td>
+            <td rowspan="2">查看文件内容、移动光标</td>
+            <td>
+                <b>移动：</b><code>gg</code>→第一行 &nbsp; <code>G</code>→最后一行 &nbsp; 方向键→移动光标
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <b>编辑操作：</b><br>
+                <code>dd</code>→删除当前行 &nbsp;
+                <code>ndd</code>→删除当前行及之后n行<br>
+                <code>u</code>→撤销 &nbsp;
+                <code>i/a/o</code>→进入插入模式
+            </td>
+        </tr>
+        <tr>
+            <td class="cmd">插入模式</td>
+            <td>命令模式下按 <code>i</code> / <code>a</code> / <code>o</code></td>
+            <td>编辑文件内容（下方出现 <b>[insert]</b> 字样）</td>
+            <td>正常输入文本；按 <code>ESC</code> 回到命令模式</td>
+        </tr>
+        <tr>
+            <td class="cmd" rowspan="2">底行模式</td>
+            <td rowspan="2">命令模式下按 <code>:</code> 或 <code>/</code></td>
+            <td rowspan="2">查找内容、保存、退出、显示行号等</td>
+            <td>
+                <b>按 <code>:</code> 进入：</b><br>
+                <code>:wq</code>→保存并退出 &nbsp;
+                <code>:q!</code>→不保存退出<br>
+                <code>:set nu</code>→显示行号 &nbsp;
+                <code>:set nonu</code>→取消行号<br>
+                <code>:n</code>→定位到第n行（如 <code>:10</code>）
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <b>按 <code>/</code> 进入：</b>对文件内容进行查找
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- 命令模式 指令表格 -->
+<table style="margin-top:12px;">
+    <thead>
+        <tr>
+            <th style="width:14%">命令模式指令</th>
+            <th style="width:14%">含义</th>
+            <th style="width:14%">底行模式指令</th>
+            <th style="width:14%">含义</th>
+            <th style="width:14%">底行模式指令</th>
+            <th style="width:15%">含义</th>
+            <th style="width:15%">底行模式指令</th>
+            <th>含义</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>gg</code></td><td>定位到第一行</td>
+            <td><code>:wq</code></td><td>保存并退出</td>
+            <td><code>:q!</code></td><td>不保存退出</td>
+            <td><code>:set nu</code></td><td>显示行号</td>
+        </tr>
+        <tr>
+            <td><code>G</code></td><td>定位到最后一行</td>
+            <td><code>:set nonu</code></td><td>取消行号显示</td>
+            <td><code>:n</code></td><td>定位到第n行</td>
+            <td><code>u</code></td><td>撤销操作</td>
+        </tr>
+        <tr>
+            <td><code>dd</code></td><td>删除光标所在行</td>
+            <td><code>ndd</code></td><td>删除光标及后n行</td>
+            <td><code>i/a/o</code></td><td>进入插入模式</td>
+            <td></td><td></td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- vim补充 -->
+<table style="margin-top:8px;">
+    <tbody>
+        <tr>
+            <td style="background:#f0f4ff; font-size:12px; padding:8px 14px;">
+                📌 <b>vim 安装命令：</b><code>yum install vim</code> &nbsp;|&nbsp;
+                vim 是 vi 的增强版，支持<span class="highlight">语法着色</span>，实际工作更常用
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 九、grep ==================== -->
+<div class="section-title">九、grep 文本查找</div>
+<table>
+    <thead>
+        <tr>
+            <th class="col-cmd">命令</th>
+            <th class="col-syntax">作用 &amp; 语法</th>
+            <th class="col-option">选项说明</th>
+            <th class="col-example">举例</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="cmd">grep</td>
+            <td>
+                <b>作用：</b>从指定文件中查找文本<br>
+                <b>语法：</b><code>grep word fileName</code>
+            </td>
+            <td>
+                <code>-i</code>：忽略大小写 (ignore)<br>
+                <code>-n</code>：显示行号<br>
+                <code>-A n</code>：输出匹配行及之后 n 行 (After)<br>
+                <code>-B n</code>：输出匹配行及之前 n 行 (Before)
+            </td>
+            <td>
+                <code>grep Hello HelloWorld.java</code> → 查找指定文件<br>
+                <code>grep hello *.java</code> → 查找所有.java文件<br>
+                <code>grep -in hello *.java</code> → 忽略大小写+显示行号
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 十、速查总表 ==================== -->
+<div class="section-title">十、命令速查总表（快速背诵）</div>
+<table>
+    <thead>
+        <tr>
+            <th style="width:10%">命令</th>
+            <th style="width:15%">核心作用</th>
+            <th style="width:12%">关键选项</th>
+            <th style="width:20%">典型用法</th>
+            <th style="width:43%">记忆口诀</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="cmd">ls</td><td>列出目录内容</td><td>-a / -l</td>
+            <td><code>ls -al</code> = <code>ll</code></td>
+            <td><b>l</b>i<b>s</b>t → "列表"，想看全用 <b>al</b>l</td>
+        </tr>
+        <tr>
+            <td class="cmd">cd</td><td>切换目录</td><td>~ / .. / .</td>
+            <td><code>cd /path</code></td>
+            <td><b>C</b>hange <b>D</b>irectory → "换地"</td>
+        </tr>
+        <tr>
+            <td class="cmd">mkdir</td><td>创建目录</td><td>-p</td>
+            <td><code>mkdir -p a/b</code></td>
+            <td><b>M</b>a<b>k</b>e <b>Dir</b>ectory → "造目录"；<b>-p</b>=parent 父母不存在就造</td>
+        </tr>
+        <tr>
+            <td class="cmd">rm</td><td>删除</td><td>-r / -f</td>
+            <td><code>rm -rf dir/</code></td>
+            <td><b>R</b>e<b>m</b>ove → "移除"；<b>-r</b>=递归 <b>-f</b>=强制</td>
+        </tr>
+        <tr>
+            <td class="cmd">cat</td><td>显示文件内容</td><td>-n</td>
+            <td><code>cat file</code></td>
+            <td><b>cat</b> → 像猫一样把内容"喵"出来；<b>-n</b>=number 编号</td>
+        </tr>
+        <tr>
+            <td class="cmd">more</td><td>分页显示</td><td>回车/空格/b/q</td>
+            <td><code>more file</code></td>
+            <td>内容太多？<b>more</b> 来分页！</td>
+        </tr>
+        <tr>
+            <td class="cmd">head</td><td>看文件开头</td><td>-n</td>
+            <td><code>head -20 file</code></td>
+            <td><b>head</b> = "头"，默认看头10行</td>
+        </tr>
+        <tr>
+            <td class="cmd">tail</td><td>看文件末尾</td><td>-f / -n</td>
+            <td><code>tail -f log</code></td>
+            <td><b>tail</b> = "尾巴"，<b>-f</b>=follow 持续追踪</td>
+        </tr>
+        <tr>
+            <td class="cmd">cp</td><td>复制</td><td>-r</td>
+            <td><code>cp -r src dest</code></td>
+            <td><b>C</b>o<b>p</b>y → "拷贝"，复制目录加 <b>-r</b></td>
+        </tr>
+        <tr>
+            <td class="cmd">mv</td><td>移动/改名</td><td>—</td>
+            <td><code>mv old new</code></td>
+            <td><b>M</b>o<b>v</b>e → "搬/改名"，源→目标</td>
+        </tr>
+        <tr>
+            <td class="cmd">tar</td><td>打包/解包</td><td>-z/-c/-x/-v/-f</td>
+            <td><code>tar -zcvf a.tar.gz ./*</code></td>
+            <td><b>c</b>=Create创建 <b>x</b>=eXtract解包 <b>z</b>=gZip压缩 <b>v</b>=Verbose过程 <b>f</b>=File文件</td>
+        </tr>
+        <tr>
+            <td class="cmd">grep</td><td>文本查找</td><td>-i / -n</td>
+            <td><code>grep word file</code></td>
+            <td><b>G</b>lobal <b>R</b>egular <b>E</b>xpression <b>P</b>rint → 全局正则查找打印</td>
+        </tr>
+    </tbody>
+</table>
+
+<p style="text-align:center; color:#999; font-size:11px; margin-top:20px; padding-bottom:40px;">
+    表格基于课堂笔记整理 &nbsp;|&nbsp; 建议配合实操练习效果更佳
+</p>
+
+</div>
+</body>
+</html>

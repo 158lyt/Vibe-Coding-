@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL 数据库自我检验卷</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f4f8; color: #2d3436; padding: 20px; }
+  header { background: linear-gradient(135deg, #1a237e, #42a5f5); color: #fff; border-radius: 12px; padding: 24px 28px; margin-bottom: 20px; }
+  header h1 { font-size: 26px; margin-bottom: 8px; }
+  .meta { font-size: 14px; opacity: .9; }
+  .section { background: #fff; border-radius: 12px; padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .section h2 { font-size: 19px; color: #1a237e; border-left: 5px solid #42a5f5; padding-left: 12px; margin-bottom: 16px; }
+  .tip { font-size: 13px; color: #7f8c8d; font-weight: normal; }
+  .q { padding: 12px 0; border-bottom: 1px dashed #e1e8ef; }
+  .q:last-child { border-bottom: none; }
+  .q-text { font-size: 15px; line-height: 1.7; margin-bottom: 8px; }
+  .no { font-weight: bold; color: #1e88e5; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .opt { border: 2px solid #d5dee8; background: #f8fafc; padding: 7px 14px; border-radius: 8px; font-size: 14px; cursor: pointer; transition: all .15s; }
+  .opt:hover { border-color: #42a5f5; background: #eaf4fd; }
+  .opt.correct { border-color: #27ae60; background: #e8f8ef; color: #1e8449; font-weight: bold; }
+  .opt.wrong { border-color: #e74c3c; background: #fdecea; color: #c0392b; }
+  .opt:disabled { cursor: default; }
+  .btn { background: #1e88e5; color: #fff; border: none; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: background .15s; }
+  .btn:hover { background: #1565c0; }
+  .btn.small { padding: 4px 12px; font-size: 13px; margin-left: 10px; }
+  .fill-input { border: 2px solid #d5dee8; border-radius: 8px; padding: 8px 12px; font-size: 14px; width: 100%; max-width: 520px; font-family: Consolas, monospace; }
+  .fill-input:focus { outline: none; border-color: #42a5f5; }
+  textarea.fill-input { resize: vertical; }
+  .ans { margin-top: 8px; padding: 10px 14px; background: #fdf6e3; border-left: 4px solid #f39c12; border-radius: 6px; font-size: 14px; line-height: 1.7; }
+  .ans b { color: #c0392b; }
+  .exp { color: #7f8c8d; }
+  .hidden { display: none; }
+  .footer { position: sticky; bottom: 0; background: #fff; border-radius: 12px; padding: 14px 20px; display: flex; gap: 12px; justify-content: center; box-shadow: 0 -2px 10px rgba(0,0,0,.08); flex-wrap: wrap; }
+  .footer .btn { padding: 9px 20px; }
+  @media print { .footer, .btn { display: none; } .ans { display: block !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🗄️ SQL 数据库自我检验卷</h1>
+  <div class="meta">总分：100 分 ｜ 建议用时：60 分钟 ｜ 依据：基础.md + 数据库完整学习指南.md</div>
+</header>
+<div id="app"></div>
+<div class="footer">
+  <button class="btn" onclick="showAllAnswers()">显示全部答案</button>
+  <button class="btn" onclick="hideAllAnswers()">隐藏全部答案</button>
+  <button class="btn" onclick="resetAll()">清空重做</button>
+</div>
+<script>
+const SECTIONS = [
+  {
+    title: "一、选择题", score: "每题 3 分，共 10 题", type: "choice",
+    questions: [
+      { q: "SQL 的全称是什么？",
+        options: ["A. Simple Query Language", "B. Structured Query Language", "C. Standard Query Language", "D. Structured Question Language"],
+        answer: 1, explain: "Structured Query Language，结构化查询语言" },
+      { q: "MySQL 5.5 及以上版本的默认存储引擎是？",
+        options: ["A. MyISAM", "B. Memory", "C. InnoDB", "D. Archive"],
+        answer: 2, explain: "MySQL 5.5+ 默认存储引擎为 InnoDB（支持事务、行级锁、外键）" },
+      { q: "下列哪个属于 DDL（数据定义语言）？",
+        options: ["A. SELECT", "B. INSERT", "C. UPDATE", "D. CREATE"],
+        answer: 3, explain: "DDL 包括 CREATE / ALTER / DROP / TRUNCATE；SELECT 属于 DQL，INSERT/UPDATE 属于 DML" },
+      { q: "保证列中所有数据不能为 NULL 的约束是？",
+        options: ["A. UNIQUE", "B. NOT NULL", "C. PRIMARY KEY", "D. DEFAULT"],
+        answer: 1, explain: "NOT NULL 非空约束；UNIQUE 唯一；PRIMARY KEY 主键（非空且唯一）；DEFAULT 默认值" },
+      { q: "分页查询在 MySQL 中使用哪个关键字？",
+        options: ["A. TOP", "B. ROWNUM", "C. LIMIT", "D. OFFSET"],
+        answer: 2, explain: "LIMIT 是 MySQL 分页方言，SQL Server 用 TOP，Oracle 用 ROWNUM" },
+      { q: "模糊查询中 _（下划线）代表什么？",
+        options: ["A. 多个任意字符", "B. 单个任意字符", "C. 固定字符", "D. 0 个字符"],
+        answer: 1, explain: "% 代表多个任意字符，_ 代表单个任意字符" },
+      { q: "COUNT、SUM、AVG 等聚合函数默认会忽略什么值？",
+        options: ["A. 0", "B. 空字符串", "C. NULL", "D. 负数"],
+        answer: 2, explain: "除 COUNT(*) 外，所有聚合函数都不统计 NULL 值" },
+      { q: "MySQL 默认的事务隔离级别是？",
+        options: ["A. READ UNCOMMITTED", "B. READ COMMITTED", "C. REPEATABLE READ", "D. SERIALIZABLE"],
+        answer: 2, explain: "MySQL 默认 REPEATABLE READ（可重复读），可以解决脏读和不可重复读" },
+      { q: "查询 A 表全部数据以及 A、B 两表交集数据，应使用？",
+        options: ["A. INNER JOIN", "B. LEFT JOIN", "C. RIGHT JOIN", "D. CROSS JOIN"],
+        answer: 1, explain: "左外连接 = 交集 + 左表全部数据；INNER JOIN 只查交集" },
+      { q: "Redis 属于哪类 NoSQL 数据库？",
+        options: ["A. 文档数据库", "B. 键值数据库", "C. 列族数据库", "D. 图数据库"],
+        answer: 1, explain: "Redis 为键值数据库；MongoDB 为文档数据库" }
+    ]
+  },
+  {
+    title: "二、填空题", score: "每题 2 分，共 10 题", type: "fill",
+    questions: [
+      { q: "SQL 分为四大类：DDL、DML、____、DCL", answer: "DQL（数据查询语言）" },
+      { q: "查询结果去重使用关键字 ____", answer: "DISTINCT" },
+      { q: "模糊查询中 % 表示 ____", answer: "多个任意字符（_ 表示单个任意字符）" },
+      { q: "排序查询默认升序，降序使用关键字 ____", answer: "DESC（ASC 为升序）" },
+      { q: "NULL 值的判断不能使用 = 或 !=，而要使用 ____", answer: "IS 和 IS NOT" },
+      { q: "事务的四个特性简称为 ____", answer: "ACID（原子性、一致性、隔离性、持久性）" },
+      { q: "多对多关系需要建立第三张 ____ 表来关联", answer: "中间" },
+      { q: "事务提交使用 ____，事务回滚使用 ____", answer: "COMMIT / ROLLBACK" },
+      { q: "MongoDB 中保存数据的基本数据单元（类似 JSON 对象）叫 ____", answer: "文档（Document）" },
+      { q: "外键约束的语法关键字是 ____", answer: "FOREIGN KEY" }
+    ]
+  },
+  {
+    title: "三、判断题", score: "每题 2 分，共 10 题", type: "judge",
+    questions: [
+      { q: "DELETE 删除的数据可以回滚，TRUNCATE 删除的数据不可以回滚。", answer: true, explain: "DELETE 记录日志可回滚；TRUNCATE 直接删除不可回滚" },
+      { q: "WHERE 在分组之后过滤，HAVING 在分组之前限定。", answer: false, explain: "WHERE 分组前限定，HAVING 分组后过滤；执行顺序：WHERE → 聚合函数 → HAVING" },
+      { q: "MySQL 不支持检查约束（CHECK）。", answer: true },
+      { q: "建表时要先建父表，删除表时要先删子表。", answer: true, explain: "先建父表才能建子表（外键引用）；先删子表才能删父表" },
+      { q: "内连接查询的是两个表的交集数据。", answer: true },
+      { q: "LIMIT 分页查询是 MySQL 数据库的方言。", answer: true },
+      { q: "SQL 中相等的判断使用 == 运算符。", answer: false, explain: "SQL 中使用 = 判断相等，!= 或 &lt;&gt; 判断不相等" },
+      { q: "事务中的多条语句要么同时成功，要么同时失败。", answer: true, explain: "这就是事务的原子性" },
+      { q: "外键用来建立两个表之间的联系，保证数据的一致性和完整性。", answer: true },
+      { q: "InnoDB 引擎不支持事务和外键。", answer: false, explain: "InnoDB 支持事务、外键、行级锁；MyISAM 不支持事务和外键" }
+    ]
+  },
+  {
+    title: "四、SQL 语句书写题", score: "每题 5 分，共 5 题", type: "short",
+    questions: [
+      { q: "创建数据库 db1，并确保如果数据库已存在时不报错。",
+        answer: "CREATE DATABASE IF NOT EXISTS db1;" },
+      { q: "查询 users 表中年龄（age 字段）在 18 到 60 岁之间的所有用户（写出其中一种写法即可）。",
+        answer: "写法一：SELECT * FROM users WHERE age &gt;= 18 AND age &lt;= 60;<br>写法二：SELECT * FROM users WHERE age BETWEEN 18 AND 60;" },
+      { q: "对 users 表按 gender（性别）分组，统计每组人数，并只显示人数大于 10 的组。",
+        answer: "SELECT gender, COUNT(*) AS cnt FROM users GROUP BY gender HAVING cnt &gt; 10;" },
+      { q: "使用隐式内连接查询 emp 表和 dept 表，连接条件为 emp.dep_id = dept.did。",
+        answer: "SELECT * FROM emp, dept WHERE emp.dep_id = dept.did;" },
+      { q: "开启事务，完成 A 账户向 B 账户转账 1000 元（balance 为余额字段），并提交事务。",
+        answer: "START TRANSACTION;<br>UPDATE accounts SET balance = balance - 1000 WHERE id = 1;<br>UPDATE accounts SET balance = balance + 1000 WHERE id = 2;<br>COMMIT;" }
+    ]
+  },
+  {
+    title: "五、简答题", score: "每题 5 分，共 2 题", type: "short",
+    questions: [
+      { q: "简述 WHERE 和 HAVING 的区别。",
+        answer: "① 执行时机不同：WHERE 在分组之前执行，不满足条件的记录不会参与分组；HAVING 在分组之后过滤。<br>② 判断条件不同：WHERE 不能对聚合函数进行判断，HAVING 可以对聚合函数进行判断。<br>③ 执行顺序：WHERE → 聚合函数 → HAVING。" },
+      { q: "简述事务的 ACID 四大特性。",
+        answer: "A（原子性 Atomicity）：事务是不可分割的最小操作单元，要么同时成功，要么同时失败。<br>C（一致性 Consistency）：事务完成时，数据必须处于一致状态。<br>I（隔离性 Isolation）：多个事务之间相互独立，通常存在隔离级别控制可见性。<br>D（持久性 Durability）：事务提交或回滚后，对数据的改变是永久的。" }
+    ]
+  }
+];
+
+const ALL = [];
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+  SECTIONS.forEach((sec, si) => {
+    html += '<section class="section"><h2>' + sec.title + ' <span class="tip">（' + sec.score + '）</span></h2>';
+    sec.questions.forEach((item, qi) => {
+      const id = si + '-' + qi;
+      ALL.push({ id: id, type: sec.type, answer: item.answer });
+      html += '<div class="q"><div class="q-text"><span class="no">' + (qi + 1) + '.</span> ' + item.q + '</div>';
+      if (sec.type === 'choice') {
+        html += '<div class="options">';
+        item.options.forEach((op, oi) => {
+          html += '<button class="opt" data-id="' + id + '" data-oi="' + oi + '" onclick="pickChoice(this)">' + op + '</button>';
+        });
+        html += '</div><div class="ans hidden" id="ans-' + id + '"><b>答案：' + item.options[item.answer] + '</b><br><span class="exp">' + (item.explain || '') + '</span></div>';
+      } else if (sec.type === 'fill') {
+        html += '<input type="text" class="fill-input" placeholder="写下你的答案"><button class="btn small" onclick="toggleAns(\'ans-' + id + '\')">查看答案</button><div class="ans hidden" id="ans-' + id + '"><b>答案：</b>' + item.answer + '</div>';
+      } else if (sec.type === 'judge') {
+        html += '<div class="options"><button class="opt" onclick="pickJudge(this, true)">√ 正确</button><button class="opt" onclick="pickJudge(this, false)">× 错误</button></div><div class="ans hidden" id="ans-' + id + '"><b>答案：</b>' + (item.answer ? '√ 正确' : '× 错误') + (item.explain ? '<br><span class="exp">' + item.explain + '</span>' : '') + '</div>';
+      } else if (sec.type === 'short') {
+        html += '<textarea class="fill-input" rows="2" placeholder="写下你的答案"></textarea><button class="btn small" onclick="toggleAns(\'ans-' + id + '\')">查看答案</button><div class="ans hidden" id="ans-' + id + '"><b>参考答案：</b>' + item.answer + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</section>';
+  });
+  app.innerHTML = html;
+}
+
+function findQ(id) { return ALL.find(function (x) { return x.id === id; }); }
+function showAns(id) { var el = document.getElementById('ans-' + id); if (el) el.classList.remove('hidden'); }
+function toggleAns(id) { var el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
+
+function pickChoice(btn) {
+  var id = btn.getAttribute('data-id');
+  var oi = parseInt(btn.getAttribute('data-oi'));
+  var info = findQ(id);
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(function (o) { o.disabled = true; o.classList.remove('correct', 'wrong'); });
+  if (oi === info.answer) { btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); opts[info.answer].classList.add('correct'); }
+  showAns(id);
+}
+
+function pickJudge(btn, val) {
+  var id = btn.parentElement.parentElement.querySelector('.ans').id.replace('ans-', '');
+  var info = findQ(id);
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(function (o) { o.disabled = true; o.classList.remove('correct', 'wrong'); });
+  if (val === info.answer) { btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); opts[info.answer ? 0 : 1].classList.add('correct'); }
+  showAns(id);
+}
+
+function showAllAnswers() { document.querySelectorAll('.ans').forEach(function (el) { el.classList.remove('hidden'); }); }
+function hideAllAnswers() { document.querySelectorAll('.ans').forEach(function (el) { el.classList.add('hidden'); }); }
+function resetAll() {
+  document.querySelectorAll('.ans').forEach(function (el) { el.classList.add('hidden'); });
+  document.querySelectorAll('.opt').forEach(function (o) { o.disabled = false; o.classList.remove('correct', 'wrong'); });
+  document.querySelectorAll('.fill-input').forEach(function (i) { i.value = ''; });
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>数据库 背诵表格</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f2f5;color:#2c3e50;line-height:1.6;padding:24px}
+.container{max-width:1200px;margin:0 auto}
+h1{text-align:center;font-size:26px;color:#1a1a2e;margin-bottom:4px}
+h1 span{color:#e67e22}
+.subtitle{text-align:center;color:#888;font-size:12px;margin-bottom:24px}
+.sec{font-size:18px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#1a1a2e,#2c3e50);padding:10px 18px;margin:28px 0 8px;border-radius:7px 7px 0 0;border-left:4px solid #e67e22}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:0 0 7px 7px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:4px}
+thead th{background:#f8f9fa;color:#1a1a2e;font-weight:700;font-size:12px;padding:8px 10px;text-align:left;border-bottom:2px solid #e67e22}
+tbody td{padding:8px 10px;font-size:12.5px;border-bottom:1px solid #eee;vertical-align:top}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:hover{background:#fff8f0}
+code{background:#fff3e0;color:#d35400;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:11.5px}
+.cmd{color:#d35400;font-weight:bold;font-family:Consolas,monospace}
+.hl{background:#fff3cd;padding:1px 4px;border-radius:3px;font-weight:600}
+.warn{background:#fff0f0;font-size:11.5px;padding:5px 10px;color:#c0392b}
+.info{background:#f0f4ff;font-size:11.5px;padding:5px 10px}
+.footer{text-align:center;color:#999;font-size:11px;margin-top:20px;padding-bottom:40px}
+pre{background:#1e1e2e;color:#cdd6f4;padding:12px 16px;border-radius:6px;font-size:12px;overflow-x:auto;margin:8px 0}
+pre code{background:transparent;color:#e67e22;font-size:12px}
+@media print{body{background:#fff;padding:0}.sec{background:#1a1a2e!important;-webkit-print-color-adjust:exact}table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><span>🗄️</span> 数据库 背诵表格</h1>
+<p class="subtitle">整合《SQL基础》+《数据库完整学习指南》· 适合考前复习</p>
+
+<!-- ========== 一 ========== -->
+<div class="sec">一、数据库基础概念</div>
+<table>
+<thead><tr><th style="width:16%">知识点</th><th style="width:84%">内容</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">数据库定义</td><td>按照数据结构来组织、存储和管理数据的仓库</td></tr>
+<tr><td style="font-weight:600">DBMS</td><td>数据库管理系统，位于用户与操作系统之间的数据管理软件</td></tr>
+<tr><td style="font-weight:600">DBMS 功能</td><td>数据定义、数据操纵、数据控制（安全性/完整性/并发控制）、数据库维护</td></tr>
+<tr><td style="font-weight:600">关系型数据库</td><td>MySQL（开源/流行）、PostgreSQL、Oracle（企业级/付费）、SQL Server、MariaDB、SQLite</td></tr>
+<tr><td style="font-weight:600">NoSQL 类型</td><td>MongoDB（文档）、Redis（键值对）、Cassandra（列存储）、Neo4j（图）、Elasticsearch（搜索）</td></tr>
+<tr><td style="font-weight:600">数据模型三要素</td><td>① 数据结构 ② 数据操作 ③ 数据约束</td></tr>
+<tr><td style="font-weight:600">E-R 模型</td><td>实体(矩形) ↔ 属性(椭圆) ↔ 联系(菱形)；联系类型：<span class="hl">1:1 / 1:n / m:n</span></td></tr>
+<tr><td style="font-weight:600">关系模型术语</td><td>关系=表、元组=行、属性=列、主码=主键、域=取值范围、分量=元组中一个属性值</td></tr>
+<tr><td style="font-weight:600">DB发展历史</td><td>人工管理 → 文件系统 → 数据库系统（层次→网状→<span class="hl">关系模型(1970, E.F.Codd)</span>→面向对象→NoSQL）</td></tr>
+</tbody>
+</table>
+
+<!-- ========== 二 ========== -->
+<div class="sec">二、MySQL 基础</div>
+<table>
+<thead><tr><th style="width:16%">知识点</th><th style="width:84%">内容</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">MySQL 特点</td><td>开源免费、跨平台、高性能、支持多用户；分<span class="hl">社区版(免费)</span>和<span class="hl">商业版(收费)</span></td></tr>
+<tr><td style="font-weight:600">默认端口</td><td><code>3306</code></td></tr>
+<tr><td style="font-weight:600">启动/停止</td><td><code>net start mysql80</code> / <code>net stop mysql80</code></td></tr>
+<tr><td style="font-weight:600">登录命令</td><td><code>mysql -u root -p</code></td></tr>
+<tr><td style="font-weight:600">配置文件</td><td><code>my.ini</code>，可修改字符集、端口等</td></tr>
+<tr><td style="font-weight:600">数据目录</td><td><code>C:\ProgramData\MySQL\MySQL Server 8.0\Data\</code></td></tr>
+<tr><td style="font-weight:600">存储引擎</td><td><span class="hl">InnoDB</span>（支持事务/外键/行锁，默认）、MyISAM（不支持事务，读快）、MEMORY（存内存）</td></tr>
+<tr><td style="font-weight:600">字符集</td><td>推荐 <code>utf8mb4</code>（支持emoji），比 <code>utf8</code> 更完整</td></tr>
+</tbody>
+</table>
+
+<!-- ========== 三 ========== -->
+<div class="sec">三、SQL 分类（4大类）</div>
+<table>
+<thead><tr><th style="width:10%">分类</th><th style="width:24%">英文全称</th><th style="width:34%">功能</th><th style="width:32%">核心命令</th></tr></thead>
+<tbody>
+<tr><td class="hl">DDL</td><td>Data Definition Language</td><td>数据定义：定义/修改/删除数据库对象</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code></td></tr>
+<tr><td class="hl">DML</td><td>Data Manipulation Language</td><td>数据操作：对表中数据进行增删改</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td></tr>
+<tr><td class="hl">DQL</td><td>Data Query Language</td><td>数据查询：查询表中数据</td><td><code>SELECT</code></td></tr>
+<tr><td class="hl">DCL</td><td>Data Control Language</td><td>数据控制：控制用户访问权限</td><td><code>GRANT</code>, <code>REVOKE</code></td></tr>
+</tbody>
+</table>
+
+<!-- ========== 四 ========== -->
+<div class="sec">四、DDL 数据定义 (CREATE/ALTER/DROP/TRUNCATE)</div>
+<table>
+<thead><tr><th style="width:16%">命令</th><th style="width:16%">作用</th><th style="width:42%">语法</th><th style="width:26%">示例</th></tr></thead>
+<tbody>
+<tr><td class="cmd">CREATE DATABASE</td><td>创建数据库</td><td><code>CREATE DATABASE [IF NOT EXISTS] dbName</code></td><td><code>CREATE DATABASE IF NOT EXISTS db1</code></td></tr>
+<tr><td class="cmd">DROP DATABASE</td><td>删除数据库</td><td><code>DROP DATABASE [IF EXISTS] dbName</code></td><td><code>DROP DATABASE IF EXISTS db1</code></td></tr>
+<tr><td class="cmd">CREATE TABLE</td><td>创建表</td><td><code>CREATE TABLE 表名(列名 类型 [约束], ...)</code></td><td>见约束表格</td></tr>
+<tr><td class="cmd">ALTER TABLE</td><td>修改表结构</td><td><code>ALTER TABLE 表名 ADD/MODIFY/DROP COLUMN 列名 ...</code></td><td><code>ALTER TABLE stu ADD score DOUBLE(4,1)</code></td></tr>
+<tr><td class="cmd">DROP TABLE</td><td>删除表</td><td><code>DROP TABLE [IF EXISTS] 表名</code></td><td><code>DROP TABLE IF EXISTS student</code></td></tr>
+<tr><td class="cmd">TRUNCATE TABLE</td><td>清空表数据</td><td><code>TRUNCATE TABLE 表名</code></td><td><code>TRUNCATE TABLE stu</code></td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th style="width:18%">ALTER TABLE 操作</th><th style="width:82%">语法</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">添加列</td><td><code>ALTER TABLE 表名 ADD 列名 类型 [约束] [FIRST/AFTER 已有列]</code></td></tr>
+<tr><td style="font-weight:600">修改列类型</td><td><code>ALTER TABLE 表名 MODIFY 列名 新类型</code></td></tr>
+<tr><td style="font-weight:600">修改列名+类型</td><td><code>ALTER TABLE 表名 CHANGE 旧列名 新列名 新类型 [约束]</code></td></tr>
+<tr><td style="font-weight:600">删除列</td><td><code>ALTER TABLE 表名 DROP COLUMN 列名</code></td></tr>
+<tr><td style="font-weight:600">修改表名</td><td><code>RENAME TABLE 旧表名 TO 新表名</code></td></tr>
+</tbody>
+</table>
+
+<!-- ========== 五 ========== -->
+<div class="sec">五、常见数据类型</div>
+<table>
+<thead><tr><th style="width:12%">分类</th><th style="width:18%">类型</th><th style="width:42%">说明</th><th style="width:28%">示例</th></tr></thead>
+<tbody>
+<tr><td>整数</td><td><code>TINYINT</code> / <code>INT</code> / <code>BIGINT</code></td><td>1/4/8字节整数</td><td><code>INT</code></td></tr>
+<tr><td>浮点数</td><td><code>FLOAT</code> / <code>DOUBLE</code></td><td>精度较低</td><td><code>DOUBLE(5,2)</code></td></tr>
+<tr><td>定点数</td><td><code>DECIMAL(M,D)</code></td><td>精确小数，M=总位数，D=小数位</td><td><code>DECIMAL(10,2)</code></td></tr>
+<tr><td>定长字符</td><td><code>CHAR(N)</code></td><td>固定长度，不足补空格</td><td><code>CHAR(10)</code></td></tr>
+<tr><td>变长字符</td><td><code>VARCHAR(N)</code></td><td>可变长度，省空间（常用）</td><td><code>VARCHAR(50)</code></td></tr>
+<tr><td>文本</td><td><code>TEXT</code> / <code>LONGTEXT</code></td><td>大量文本</td><td><code>TEXT</code></td></tr>
+<tr><td>日期</td><td><code>DATE</code> / <code>DATETIME</code> / <code>TIMESTAMP</code></td><td>日期/日期时间/时间戳</td><td><code>DATE</code></td></tr>
+<tr><td>二进制</td><td><code>BLOB</code></td><td>二进制大数据</td><td><code>BLOB</code></td></tr>
+</tbody>
+</table>
+
+<!-- ========== 六 ========== -->
+<div class="sec">六、约束（6大类）</div>
+<table>
+<thead><tr><th style="width:12%">约束</th><th style="width:20%">关键字</th><th style="width:38%">作用</th><th style="width:30%">示例</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">主键约束</td><td><code>PRIMARY KEY</code></td><td>唯一标识每行，非空且唯一</td><td><code>id INT PRIMARY KEY AUTO_INCREMENT</code></td></tr>
+<tr><td style="font-weight:600">非空约束</td><td><code>NOT NULL</code></td><td>该列不能为 NULL</td><td><code>name VARCHAR(20) NOT NULL</code></td></tr>
+<tr><td style="font-weight:600">唯一约束</td><td><code>UNIQUE</code></td><td>该列所有值不能重复</td><td><code>email VARCHAR(50) UNIQUE</code></td></tr>
+<tr><td style="font-weight:600">默认约束</td><td><code>DEFAULT</code></td><td>未指定值时使用默认值</td><td><code>status INT DEFAULT 1</code></td></tr>
+<tr><td style="font-weight:600">外键约束</td><td><code>FOREIGN KEY ... REFERENCES</code></td><td>建立表间关联，保证引用完整性</td><td><code>FOREIGN KEY(depId) REFERENCES dept(id)</code></td></tr>
+<tr><td style="font-weight:600">检查约束</td><td><code>CHECK</code></td><td>限制列值范围 (MySQL 8.0.16+)</td><td><code>CHECK(age>=0 AND age<=120)</code></td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th style="width:18%">操作</th><th style="width:82%">语法</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">添加主键</td><td><code>ALTER TABLE 表名 ADD PRIMARY KEY(列名)</code></td></tr>
+<tr><td style="font-weight:600">删除主键</td><td><code>ALTER TABLE 表名 DROP PRIMARY KEY</code></td></tr>
+<tr><td style="font-weight:600">添加外键</td><td><code>ALTER TABLE 表名 ADD CONSTRAINT 外键名 FOREIGN KEY(本表列) REFERENCES 关联表(关联列)</code></td></tr>
+<tr><td style="font-weight:600">删除外键</td><td><code>ALTER TABLE 表名 DROP FOREIGN KEY 外键名</code></td></tr>
+</tbody>
+</table>
+
+<p class="info">📌 口诀："<b>主</b>键、<b>非</b>空、<b>唯</b>一、<b>默</b>认、<b>外</b>键、<b>检</b>查" → 主非唯默外检</p>
+
+<!-- ========== 七 ========== -->
+<div class="sec">七、DML 数据操作 (INSERT/UPDATE/DELETE)</div>
+<table>
+<thead><tr><th style="width:10%">命令</th><th style="width:10%">作用</th><th style="width:44%">语法</th><th style="width:36%">示例</th></tr></thead>
+<tbody>
+<tr><td class="cmd">INSERT</td><td>插入数据</td><td><code>INSERT INTO 表名 [(列1,列2)] VALUES (值1,值2),(值3,值4)</code></td><td><code>INSERT INTO stu(name,age) VALUES('张三',20)</code></td></tr>
+<tr><td class="cmd">UPDATE</td><td>修改数据</td><td><code>UPDATE 表名 SET 列1=值1,列2=值2 [WHERE 条件]</code></td><td><code>UPDATE stu SET age=21 WHERE id=1</code></td></tr>
+<tr><td class="cmd">DELETE</td><td>删除数据</td><td><code>DELETE FROM 表名 [WHERE 条件]</code></td><td><code>DELETE FROM stu WHERE id=1</code></td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th style="width:16%">重要概念</th><th style="width:84%">说明</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">DELETE vs TRUNCATE</td><td><code>DELETE</code> 可回滚、可加WHERE；<code>TRUNCATE</code> 不可回滚、效率高、AUTO_INCREMENT归零</td></tr>
+</tbody>
+</table>
+<p class="warn">⚠️ UPDATE 和 DELETE 务必加 WHERE 条件，否则会修改/删除全表数据！</p>
+
+<!-- ========== 八 ========== -->
+<div class="sec">八、DQL 数据查询 (SELECT - 最核心)</div>
+
+<!-- 执行顺序 -->
+<p style="font-weight:bold;margin-top:8px">查询语法执行顺序：</p>
+<pre><code>SELECT  [DISTINCT] 字段列表   -- ⑤
+FROM    表名                 -- ①
+JOIN ... ON ...              -- ②
+WHERE   条件                 -- ③
+GROUP BY 分组列              -- ④
+HAVING   分组后条件           -- ⑥
+ORDER BY 排序列 [ASC|DESC]   -- ⑦
+LIMIT    offset,count        -- ⑧</code></pre>
+
+<!-- SELECT基础 -->
+<table>
+<thead><tr><th style="width:16%">功能</th><th style="width:42%">语法</th><th style="width:42%">示例</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">查询所有列</td><td><code>SELECT * FROM 表名</code></td><td><code>SELECT * FROM emp</code></td></tr>
+<tr><td style="font-weight:600">查询特定列</td><td><code>SELECT 列1,列2 FROM 表名</code></td><td><code>SELECT name,salary FROM emp</code></td></tr>
+<tr><td style="font-weight:600">别名</td><td><code>SELECT 列名 AS 别名</code>(AS可省略)</td><td><code>SELECT salary AS '薪资'</code></td></tr>
+<tr><td style="font-weight:600">去重</td><td><code>SELECT DISTINCT 列名</code></td><td><code>SELECT DISTINCT dept_id</code></td></tr>
+<tr><td style="font-weight:600">常量列</td><td><code>SELECT 'xxxx' AS xxx</code></td><td><code>SELECT '在职' AS status</code></td></tr>
+</tbody>
+</table>
+
+<!-- WHERE -->
+<table>
+<thead><tr><th style="width:16%">运算符</th><th style="width:24%">说明</th><th style="width:60%">示例</th></tr></thead>
+<tbody>
+<tr><td><code>=, &lt;&gt;(或!=)</code></td><td>等于、不等于</td><td><code>WHERE id &lt;&gt; 5</code></td></tr>
+<tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>大于、小于等</td><td><code>WHERE age &gt;= 18</code></td></tr>
+<tr><td><code>BETWEEN a AND b</code></td><td>闭区间[a,b]</td><td><code>WHERE age BETWEEN 18 AND 30</code></td></tr>
+<tr><td><code>IN (值1,值2)</code></td><td>多值匹配</td><td><code>WHERE id IN (1,3,5)</code></td></tr>
+<tr><td><code>LIKE '模式'</code></td><td>模糊匹配，%多字符 _单字符</td><td><code>WHERE name LIKE '张%'</code></td></tr>
+<tr><td><code>IS NULL / IS NOT NULL</code></td><td>NULL 值判断</td><td><code>WHERE email IS NULL</code></td></tr>
+<tr><td><code>AND, OR, NOT</code></td><td>逻辑运算</td><td><code>WHERE age>18 AND gender='男'</code></td></tr>
+</tbody>
+</table>
+
+<!-- 排序 / 分页 / 聚合 -->
+<table>
+<thead><tr><th style="width:12%">功能</th><th style="width:28%">语法</th><th style="width:30%">说明</th><th style="width:30%">示例</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">ORDER BY</td><td><code>ORDER BY 列名 [ASC|DESC]</code></td><td>ASC默认升序，DESC降序</td><td><code>ORDER BY salary DESC</code></td></tr>
+<tr><td style="font-weight:600">LIMIT n</td><td><code>LIMIT n</code></td><td>返回前 n 条</td><td><code>LIMIT 10</code></td></tr>
+<tr><td style="font-weight:600">LIMIT分页</td><td><code>LIMIT offset, count</code></td><td>跳过offset条取count条</td><td><code>LIMIT 10,5</code>(第11-15条)</td></tr>
+<tr><td style="font-weight:600">分页公式</td><td colspan="3"><code>LIMIT (page-1)*pageSize, pageSize</code> —— 第3页每页10条: <code>LIMIT 20,10</code></td></tr>
+</tbody>
+</table>
+
+<!-- 聚合函数 -->
+<table>
+<thead><tr><th style="width:14%">函数</th><th style="width:26%">作用</th><th style="width:30%">示例</th><th style="width:30%">口诀</th></tr></thead>
+<tbody>
+<tr><td><code>COUNT(*)</code></td><td>统计总行数</td><td><code>SELECT COUNT(*) FROM emp</code></td><td style="font-weight:600">数</td></tr>
+<tr><td><code>SUM(列)</code></td><td>求和</td><td><code>SELECT SUM(salary) FROM emp</code></td><td style="font-weight:600">总</td></tr>
+<tr><td><code>AVG(列)</code></td><td>平均值</td><td><code>SELECT AVG(salary) FROM emp</code></td><td style="font-weight:600">平</td></tr>
+<tr><td><code>MAX(列)</code></td><td>最大值</td><td><code>SELECT MAX(salary) FROM emp</code></td><td style="font-weight:600">大</td></tr>
+<tr><td><code>MIN(列)</code></td><td>最小值</td><td><code>SELECT MIN(salary) FROM emp</code></td><td style="font-weight:600">小</td></tr>
+</tbody>
+</table>
+<p class="warn">⚠️ 聚合函数忽略NULL值 | 不能写在WHERE中，只能用在SELECT/HAVING/ORDER BY</p>
+
+<!-- GROUP BY -->
+<table>
+<thead><tr><th style="width:14%">语法</th><th style="width:86%">说明</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">GROUP BY</td><td>按某列分组，常配合聚合函数使用</td></tr>
+<tr><td style="font-weight:600">HAVING</td><td>分组后过滤，可以包含聚合函数</td></tr>
+<tr><td style="font-weight:600">WHERE vs HAVING</td><td><b>WHERE</b>=分组前过滤行(不能含聚合函数)；<b>HAVING</b>=分组后过滤组(可含聚合函数)</td></tr>
+</tbody>
+</table>
+
+<!-- JOIN -->
+<table>
+<thead><tr><th style="width:14%">连接类型</th><th style="width:36%">说明</th><th style="width:16%">图示</th><th style="width:34%">示例</th></tr></thead>
+<tbody>
+<tr><td class="cmd">INNER JOIN</td><td>交集，只返回两表匹配的行</td><td>A∩B</td><td><code>FROM emp e JOIN dept d ON e.dept_id=d.id</code></td></tr>
+<tr><td class="cmd">LEFT JOIN</td><td>左表全保留，右表无匹配填NULL</td><td>A + A∩B</td><td><code>FROM emp e LEFT JOIN dept d ON ...</code></td></tr>
+<tr><td class="cmd">RIGHT JOIN</td><td>右表全保留，左表无匹配填NULL</td><td>B + A∩B</td><td><code>FROM emp e RIGHT JOIN dept d ON ...</code></td></tr>
+<tr><td class="cmd">FULL JOIN</td><td>两表全保留(MySQL用UNION模拟)</td><td>A∪B</td><td><code>LEFT JOIN ... UNION ... RIGHT JOIN ...</code></td></tr>
+<tr><td class="cmd">SELF JOIN</td><td>表自连接，需取不同别名</td><td>—</td><td><code>FROM emp e1 JOIN emp e2 ON e1.mgr_id=e2.id</code></td></tr>
+</tbody>
+</table>
+
+<!-- 子查询 -->
+<table>
+<thead><tr><th style="width:14%">子查询类型</th><th style="width:32%">说明</th><th style="width:54%">示例</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">标量子查询</td><td>返回<em>单行单列</em>（一个值）</td><td><code>WHERE salary &gt; (SELECT AVG(salary) FROM emp)</code></td></tr>
+<tr><td style="font-weight:600">列子查询</td><td>返回<em>多行单列</em>，配合 IN/ANY/ALL</td><td><code>WHERE dept_id IN (SELECT id FROM dept WHERE loc='北京')</code></td></tr>
+<tr><td style="font-weight:600">行子查询</td><td>返回<em>单行多列</em></td><td><code>WHERE (salary,dept_id) = (SELECT MAX(salary),dept_id FROM emp)</code></td></tr>
+<tr><td style="font-weight:600">表子查询</td><td>返回<em>多行多列</em>，放在FROM后</td><td><code>FROM (SELECT ... ) AS tmp</code></td></tr>
+<tr><td style="font-weight:600">EXISTS</td><td>判断子查询是否有结果</td><td><code>WHERE EXISTS (SELECT 1 FROM orders WHERE uid=user.id)</code></td></tr>
+</tbody>
+</table>
+
+<!-- ========== 九 ========== -->
+<div class="sec">九、TCL 事务控制</div>
+<table>
+<thead><tr><th style="width:22%">命令</th><th style="width:30%">作用</th><th style="width:24%">命令</th><th style="width:24%">作用</th></tr></thead>
+<tbody>
+<tr><td><code>START TRANSACTION</code> / <code>BEGIN</code></td><td>开启事务</td><td><code>COMMIT</code></td><td>提交事务（永久保存）</td></tr>
+<tr><td><code>ROLLBACK</code></td><td>回滚事务（撤销所有操作）</td><td><code>SAVEPOINT 点名</code></td><td>设置保存点</td></tr>
+<tr><td><code>ROLLBACK TO SAVEPOINT 点名</code></td><td>回滚到指定保存点</td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th style="width:10%">特性</th><th style="width:16%">英文</th><th style="width:74%">含义</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td style="font-weight:600">原子性 Atomicity</td><td>事务是不可分割的最小单位，要么全做，要么全不做</td></tr>
+<tr><td><b>C</b></td><td style="font-weight:600">一致性 Consistency</td><td>事务使数据库从一个一致状态变到另一个一致状态</td></tr>
+<tr><td><b>I</b></td><td style="font-weight:600">隔离性 Isolation</td><td>并发事务间相互隔离，互不干扰</td></tr>
+<tr><td><b>D</b></td><td style="font-weight:600">持久性 Durability</td><td>事务一旦提交，对数据库的改变就是永久的</td></tr>
+</tbody>
+</table>
+<p class="info">📌 <b>ACID 口诀：</b>"Atomic原子全或无, Consistent一致状态对, Isolated隔离互不扰, Durable持久永久存"</p>
+
+<!-- 并发与隔离 -->
+<table>
+<thead><tr><th style="width:16%">并发问题</th><th style="width:84%">说明</th></tr></thead>
+<tbody>
+<tr><td><b>脏读</b></td><td>一个事务读取到另一个事务<b>未提交</b>的数据</td></tr>
+<tr><td><b>不可重复读</b></td><td>同一事务内两次读取<b>同一行</b>数据结果不同（被其他事务UPDATE）</td></tr>
+<tr><td><b>幻读</b></td><td>同一事务内两次查询<b>记录条数</b>不同（被其他事务INSERT/DELETE）</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th style="width:20%">隔离级别</th><th style="width:16%">脏读</th><th style="width:16%">不可重复读</th><th style="width:16%">幻读</th><th style="width:32%">说明</th></tr></thead>
+<tbody>
+<tr><td>READ UNCOMMITTED</td><td>✗</td><td>✗</td><td>✗</td><td>最低级</td></tr>
+<tr><td>READ COMMITTED</td><td>✓</td><td>✗</td><td>✗</td><td>Oracle默认</td></tr>
+<tr><td><span class="hl">REPEATABLE READ</span></td><td>✓</td><td>✓</td><td>✗</td><td><b>MySQL默认</b></td></tr>
+<tr><td>SERIALIZABLE</td><td>✓</td><td>✓</td><td>✓</td><td>最高级，性能最低</td></tr>
+</tbody>
+</table>
+<p class="info">✓=已解决 ✗=未解决 | 口诀："脏、改、幻" - 脏读(未提交)、不可重复读(改)、幻读(增删)</p>
+
+<!-- ========== 十 ========== -->
+<div class="sec">十、DCL 数据控制</div>
+<table>
+<thead><tr><th style="width:18%">命令</th><th style="width:28%">作用</th><th style="width:54%">示例</th></tr></thead>
+<tbody>
+<tr><td class="cmd">CREATE USER</td><td>创建用户</td><td><code>CREATE USER 'user'@'host' IDENTIFIED BY 'pass'</code></td></tr>
+<tr><td class="cmd">DROP USER</td><td>删除用户</td><td><code>DROP USER 'user'@'host'</code></td></tr>
+<tr><td class="cmd">ALTER USER</td><td>修改密码</td><td><code>ALTER USER 'root'@'localhost' IDENTIFIED BY 'newpass'</code></td></tr>
+<tr><td class="cmd">GRANT</td><td>授予权限</td><td><code>GRANT ALL ON db.* TO 'user'@'%'</code></td></tr>
+<tr><td class="cmd">REVOKE</td><td>收回权限</td><td><code>REVOKE SELECT ON db.* FROM 'user'@'%'</code></td></tr>
+<tr><td class="cmd">FLUSH PRIVILEGES</td><td>刷新权限</td><td><code>FLUSH PRIVILEGES</code></td></tr>
+</tbody>
+</table>
+
+<p style="margin-left:8px;font-size:12px"><b>常见权限：</b>ALL/ALL PRIVILEGES(全部) | SELECT/INSERT/UPDATE/DELETE | CREATE/DROP/ALTER | GRANT OPTION(可转授权)</p>
+
+<!-- ========== 十一/十二/十三 ========== -->
+<div class="sec">十一、索引 (Index) — 十二、视图 (View) — 十三、存储过程</div>
+<table>
+<thead><tr><th style="width:10%">主题</th><th style="width:22%">知识点</th><th style="width:68%">内容</th></tr></thead>
+<tbody>
+<tr><td rowspan="8" style="font-weight:bold;text-align:center">索引</td><td style="font-weight:600">索引本质</td><td>B+Tree 数据结构，提高查询速度（空间换时间）</td></tr>
+<tr><td style="font-weight:600">默认索引</td><td>主键 <code>PRIMARY KEY</code> 自动创建唯一聚簇索引</td></tr>
+<tr><td style="font-weight:600">查看索引</td><td><code>SHOW INDEX FROM 表名</code></td></tr>
+<tr><td style="font-weight:600">创建索引</td><td><code>CREATE INDEX idx_name ON 表名(列名)</code></td></tr>
+<tr><td style="font-weight:600">唯一索引</td><td><code>CREATE UNIQUE INDEX idx_name ON 表名(列名)</code></td></tr>
+<tr><td style="font-weight:600">删除索引</td><td><code>DROP INDEX 索引名 ON 表名</code></td></tr>
+<tr><td style="font-weight:600">联合索引</td><td><code>CREATE INDEX idx_name ON 表名(列1,列2,...)</code> — 遵循<span class="hl">最左前缀原则</span></td></tr>
+<tr><td style="font-weight:600">避免失效</td><td>① 不在索引列上做计算 ② 不用<code>LIKE '%xxx'</code> ③ 避免OR连不同列 ④ 注意隐式类型转换</td></tr>
+<tr><td rowspan="4" style="font-weight:bold;text-align:center">视图</td><td style="font-weight:600">本质</td><td>虚拟表，保存SELECT查询定义，不存储实际数据</td></tr>
+<tr><td style="font-weight:600">创建/修改</td><td><code>CREATE VIEW 视图名 AS SELECT ...</code> / <code>CREATE OR REPLACE VIEW</code></td></tr>
+<tr><td style="font-weight:600">删除</td><td><code>DROP VIEW [IF EXISTS] 视图名</code></td></tr>
+<tr><td style="font-weight:600">优点</td><td>简化复杂查询、数据安全（隐藏敏感列）、逻辑独立性</td></tr>
+<tr><td rowspan="3" style="font-weight:bold;text-align:center">存储过程</td><td style="font-weight:600">概念</td><td>预编译的SQL语句集合，存储在数据库服务器中</td></tr>
+<tr><td style="font-weight:600">创建/调用</td><td><code>CREATE PROCEDURE 名称([参数]) BEGIN ... END</code> / <code>CALL 过程名(参数)</code></td></tr>
+<tr><td style="font-weight:600">优点</td><td>减少网络传输、提高性能、代码复用、增强安全性</td></tr>
+</tbody>
+</table>
+
+<!-- ========== 十四 ========== -->
+<div class="sec">十四、常用函数</div>
+<table>
+<thead><tr><th style="width:10%">分类</th><th style="width:16%">函数</th><th style="width:26%">作用</th><th style="width:48%">示例</th></tr></thead>
+<tbody>
+<tr><td rowspan="8" style="font-weight:bold;text-align:center">字符串</td><td><code>CONCAT</code></td><td>字符串拼接</td><td><code>CONCAT('Hello ','World')</code> → Hello World</td></tr>
+<tr><td><code>LOWER/UPPER</code></td><td>转小写/大写</td><td><code>UPPER('abc')</code> → ABC</td></tr>
+<tr><td><code>TRIM</code></td><td>去前后空格</td><td><code>TRIM(' abc ')</code> → abc</td></tr>
+<tr><td><code>SUBSTRING</code></td><td>截取子串(pos从1开始)</td><td><code>SUBSTRING('hello',2,3)</code> → ell</td></tr>
+<tr><td><code>LENGTH</code></td><td>字节长度</td><td><code>LENGTH('你好')</code> → 6(utf8mb4)</td></tr>
+<tr><td><code>CHAR_LENGTH</code></td><td>字符长度</td><td><code>CHAR_LENGTH('你好')</code> → 2</td></tr>
+<tr><td><code>REPLACE</code></td><td>替换</td><td><code>REPLACE('abc','b','x')</code> → axc</td></tr>
+<tr><td><code>LPAD/RPAD</code></td><td>左/右填充</td><td><code>LPAD('1',3,'0')</code> → 001</td></tr>
+<tr><td rowspan="5" style="font-weight:bold;text-align:center">数值</td><td><code>ROUND(x,d)</code></td><td>四舍五入</td><td><code>ROUND(3.14159,2)</code> → 3.14</td></tr>
+<tr><td><code>CEIL(x)</code></td><td>向上取整</td><td><code>CEIL(3.1)</code> → 4</td></tr>
+<tr><td><code>FLOOR(x)</code></td><td>向下取整</td><td><code>FLOOR(3.9)</code> → 3</td></tr>
+<tr><td><code>MOD(x,y)</code></td><td>取模</td><td><code>MOD(10,3)</code> → 1</td></tr>
+<tr><td><code>RAND()</code></td><td>0~1随机数</td><td><code>RAND()</code> → 0.xxxxx</td></tr>
+<tr><td rowspan="5" style="font-weight:bold;text-align:center">日期</td><td><code>NOW()</code></td><td>当前日期时间</td><td><code>2025-01-01 12:00:00</code></td></tr>
+<tr><td><code>CURDATE()</code></td><td>当前日期</td><td><code>2025-01-01</code></td></tr>
+<tr><td><code>DATE_FORMAT(d,fmt)</code></td><td>格式化日期</td><td><code>DATE_FORMAT(NOW(),'%Y-%m-%d')</code></td></tr>
+<tr><td><code>DATEDIFF(d1,d2)</code></td><td>日期差(天数)</td><td><code>DATEDIFF('2025-03-01','2025-02-01')</code> → 28</td></tr>
+<tr><td><code>DATE_ADD(d,INTERVAL n U)</code></td><td>日期加</td><td><code>DATE_ADD(NOW(),INTERVAL 7 DAY)</code></td></tr>
+<tr><td rowspan="4" style="font-weight:bold;text-align:center">流程控制</td><td><code>IF(expr, v1, v2)</code></td><td>条件为真→v1，否则→v2</td><td><code>IF(score>60,'及格','不及格')</code></td></tr>
+<tr><td><code>IFNULL(v1, v2)</code></td><td>v1非NULL→v1，否则→v2</td><td><code>IFNULL(nickname, '匿名')</code></td></tr>
+<tr><td><code>CASE WHEN</code></td><td>多条件判断</td><td><code>CASE WHEN score>=90 THEN 'A' ELSE 'B' END</code></td></tr>
+<tr><td><code>COALESCE(v1,v2...)</code></td><td>返回第一个非NULL值</td><td><code>COALESCE(NULL, NULL, 'ok')</code> → ok</td></tr>
+</tbody>
+</table>
+
+<p class="info">📌 日期格式符：<code>%Y</code>=年四位 <code>%m</code>=月 <code>%d</code>=日 <code>%H</code>=时 <code>%i</code>=分 <code>%s</code>=秒</p>
+
+<!-- ========== 十五 ========== -->
+<div class="sec">十五、三大范式 (Normalization)</div>
+<table>
+<thead><tr><th style="width:10%">范式</th><th style="width:32%">核心要求</th><th style="width:28%">通俗解释</th><th style="width:30%">口诀</th></tr></thead>
+<tbody>
+<tr><td class="hl">1NF</td><td>每列都是不可再分的原子值</td><td>不能一个格子存多个值</td><td style="font-weight:600">1 → 列不可分</td></tr>
+<tr><td class="hl">2NF</td><td>满足1NF + 非主键列<b>完全依赖</b>于主键</td><td>消除部分依赖（联合主键注意）</td><td style="font-weight:600">2 → 完全依赖</td></tr>
+<tr><td class="hl">3NF</td><td>满足2NF + 非主键列<b>直接依赖</b>于主键</td><td>消除传递依赖</td><td style="font-weight:600">3 → 直接依赖</td></tr>
+</tbody>
+</table>
+
+<!-- ========== 十六 ========== -->
+<div class="sec">十六、常用快速命令</div>
+<table>
+<thead><tr><th style="width:22%">操作</th><th style="width:28%">命令</th><th style="width:22%">操作</th><th style="width:28%">命令</th></tr></thead>
+<tbody>
+<tr><td>查看所有数据库</td><td><code>SHOW DATABASES</code></td><td>切换数据库</td><td><code>USE dbName</code></td></tr>
+<tr><td>查看当前数据库</td><td><code>SELECT DATABASE()</code></td><td>查看所有表</td><td><code>SHOW TABLES</code></td></tr>
+<tr><td>查看表结构</td><td><code>DESC 表名</code></td><td>查看建表语句</td><td><code>SHOW CREATE TABLE 表名</code></td></tr>
+<tr><td>查看MySQL版本</td><td><code>SELECT VERSION()</code></td><td>分析查询性能</td><td><code>EXPLAIN SELECT ...</code></td></tr>
+</tbody>
+</table>
+
+<!-- ========== 十七 ========== -->
+<div class="sec">十七、快速背诵口诀汇总</div>
+<table>
+<thead><tr><th style="width:14%">主题</th><th style="width:86%">口诀</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">SQL 四分类</td><td><b>D</b>DL定义 + <b>D</b>ML操作 + <b>D</b>QL查询 + <b>D</b>CL控制 = <b>4D</b></td></tr>
+<tr><td style="font-weight:600">约束 6 种</td><td><b>主</b>键、<b>非</b>空、<b>唯</b>一、<b>默</b>认、<b>外</b>键、<b>检</b>查 → <b>"主非唯默外检"</b></td></tr>
+<tr><td style="font-weight:600">ACID 四大特性</td><td><b>A</b>原子全或无 / <b>C</b>一致状态对 / <b>I</b>隔离互不扰 / <b>D</b>持久永久存</td></tr>
+<tr><td style="font-weight:600">事务并发 3 问题</td><td>脏读(未提交)、不可重复读(被改)、幻读(被增删) → <b>"脏、改、幻"</b></td></tr>
+<tr><td style="font-weight:600">隔离 4 级别</td><td>读未提交 &lt; 读已提交(Oracle) &lt; <b>可重复读(MySQL默认)</b> &lt; 串行化</td></tr>
+<tr><td style="font-weight:600">JOIN 连接</td><td>内连接(交集) + 左外(左全) + 右外(右全) + 自连接(自己联自己)</td></tr>
+<tr><td style="font-weight:600">聚合 5 函数</td><td>COUNT/SUM/AVG/MAX/MIN → <b>"数总平大小"</b></td></tr>
+<tr><td style="font-weight:600">范式 3 级</td><td>1列不可分 → 2完全依赖 → 3直接依赖 → <b>"1原子2完全3直接"</b></td></tr>
+<tr><td style="font-weight:600">执行顺序</td><td>FROM → JOIN → WHERE → GROUP BY → SELECT → HAVING → ORDER BY → LIMIT → <b>"夫接虎哥有海鸥"</b></td></tr>
+<tr><td style="font-weight:600">索引</td><td>联合索引最左匹配原则 + EXPLAIN看key字段</td></tr>
+</tbody>
+</table>
+
+<p class="footer">📌 整合自《SQL基础》+《数据库完整学习指南》| 建议配合实操练习效果更佳</p>
+
+</div>
+</body>
+</html>
